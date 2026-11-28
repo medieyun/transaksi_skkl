@@ -493,6 +493,9 @@
             <tbody id="table-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
               <!-- Baris dirender dinamis -->
             </tbody>
+            <tfoot id="table-foot">
+              <!-- Ringkasan akhir baris dirender dinamis -->
+            </tfoot>
           </table>
         </div>
 
@@ -703,7 +706,7 @@
       kits_stock: {
         id: 'kits_stock',
         mode: 'inventory',
-        defaultFile: './v_list_kits.csv',
+        defaultFile: './v_list_kits_2.csv',
         theme: 'emerald',
         data: [],
         columns: [],
@@ -1139,7 +1142,7 @@
       document.getElementById('table-sub').textContent = isStock
         ? 'Menampilkan seluruh kolom dari v_list_cable.csv termasuk label_id dan system'
         : isKitsStock
-          ? 'Menampilkan seluruh kolom data inventaris dari v_list_kits.csv'
+          ? 'Menampilkan seluruh kolom data inventaris dari v_list_kits_2.csv'
           : isCable
             ? 'Menampilkan seluruh kolom termasuk ship_name, project_name, dan system'
             : 'Menampilkan seluruh kolom data dari v_kits_transaction.csv secara dinamis';
@@ -1572,7 +1575,7 @@
       }
 
       // =======================================================================
-      // MODE INVENTARIS: STOK KIT (v_list_kits.csv)
+      // MODE INVENTARIS: STOK KIT (v_list_kits_2.csv)
       // =======================================================================
       if (activeModule === 'kits_stock') {
         let totalKitQty = 0;
@@ -2279,11 +2282,13 @@
       const mod = modules[activeModule];
       const thead = document.getElementById('table-head');
       const tbody = document.getElementById('table-body');
+      const tfoot = document.getElementById('table-foot');
       const cols = mod.columns;
       const { dateCol, jenisCol, qtyCol } = mod.schema;
 
       if (cols.length === 0) {
         thead.innerHTML = '';
+        tfoot.innerHTML = '';
         tbody.innerHTML = `
           <tr>
             <td class="py-12 text-center text-slate-400">
@@ -2320,6 +2325,7 @@
       tbody.innerHTML = '';
 
       if (paginatedRows.length === 0) {
+        tfoot.innerHTML = '';
         tbody.innerHTML = `
           <tr>
             <td colspan="${cols.length}" class="py-12 text-center text-slate-400">
@@ -2362,6 +2368,68 @@
 
           tbody.appendChild(tr);
         });
+
+        // Hitung Summary (Total keseluruhan data terfilter & halaman saat ini)
+        const isCableUnit = activeModule === 'cable' || activeModule === 'stock';
+        const unitLabel = isCableUnit ? 'm' : 'unit';
+        let totalAllQty = 0;
+        let inAllQty = 0;
+        let outAllQty = 0;
+
+        processed.forEach(r => {
+          const val = qtyCol ? (Number(r[qtyCol]) || 0) : 1;
+          totalAllQty += val;
+          if (mod.mode === 'transaction' && jenisCol) {
+            const isIn = String(r[jenisCol] || '').toLowerCase() !== 'outbound';
+            if (isIn) inAllQty += val;
+            else outAllQty += val;
+          }
+        });
+
+        const totalPageQty = paginatedRows.reduce((acc, r) => acc + (qtyCol ? (Number(r[qtyCol]) || 0) : 1), 0);
+        const qtyColIdx = qtyCol ? cols.indexOf(qtyCol) : -1;
+
+        const breakdownText = mod.mode === 'transaction'
+          ? `Inbound: ${formatNum(inAllQty, inAllQty % 1 !== 0 ? 2 : 0)} ${unitLabel} • Outbound: ${formatNum(outAllQty, outAllQty % 1 !== 0 ? 2 : 0)} ${unitLabel}`
+          : (isCableUnit
+              ? `Setara ${formatNum(totalAllQty / 1000, 2)} km • Rata-rata ${formatNum(processed.length > 0 ? totalAllQty / processed.length : 0, 0)} m/segmen`
+              : `Rata-rata ${formatNum(processed.length > 0 ? totalAllQty / processed.length : 0, 1)} unit/baris`);
+
+        if (qtyColIdx !== -1) {
+          const leftSpan = qtyColIdx;
+          const rightSpan = cols.length - qtyColIdx - 1;
+          tfoot.innerHTML = `
+            <tr class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              ${leftSpan > 0 ? `
+                <td colspan="${leftSpan}" class="py-3.5 px-3.5 whitespace-nowrap">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span class="uppercase tracking-wider text-slate-700">
+                      TOTAL RINGKASAN (${formatNum(processed.length)} BARIS):
+                    </span>
+                    <span class="font-medium text-slate-600">${breakdownText}</span>
+                  </div>
+                </td>
+              ` : ''}
+              <td class="py-3.5 px-3.5 whitespace-nowrap text-right font-mono text-slate-900">
+                <div>${formatNum(totalAllQty, totalAllQty % 1 !== 0 ? 3 : 0)} ${unitLabel}</div>
+                ${mod.rowsPerPage !== -1 && processed.length > paginatedRows.length ? `
+                  <div class="text-[10px] font-medium text-slate-500">
+                    Hal. ini: ${formatNum(totalPageQty, totalPageQty % 1 !== 0 ? 3 : 0)} ${unitLabel}
+                  </div>
+                ` : ''}
+              </td>
+              ${rightSpan > 0 ? `<td colspan="${rightSpan}" class="py-3.5 px-3.5"></td>` : ''}
+            </tr>
+          `;
+        } else {
+          tfoot.innerHTML = `
+            <tr class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              <td colspan="${cols.length}" class="py-3.5 px-3.5">
+                TOTAL RINGKASAN: ${formatNum(processed.length)} BARIS (${breakdownText})
+              </td>
+            </tr>
+          `;
+        }
       }
 
       document.getElementById('table-pagination-info').innerHTML =
