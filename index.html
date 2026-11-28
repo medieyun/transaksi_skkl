@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SubseaMonitor - Dashboard Terpadu Kabel Laut &amp; Kits</title>
+  <title>SubseaLogix - Sistem Analitik Logistik & Stok Kabel Laut &amp; Kits</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
@@ -24,10 +24,10 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3">
-        <!-- Brand Logo & Module Switcher -->
-        <div class="flex flex-wrap items-center justify-between sm:justify-start gap-4">
+    <div class="w-full px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between py-3.5 gap-3">
+        <!-- Brand & Module Switcher -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           <div class="flex items-center gap-3">
             <div id="brand-icon-box" class="bg-sky-500/20 border border-sky-400/30 p-2.5 rounded-xl text-sky-400 transition-colors">
               <i id="brand-icon" class="fa-solid fa-anchor text-xl"></i>
@@ -35,39 +35,63 @@
             <div>
               <div class="flex items-center gap-2">
                 <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
-                  Subsea<span id="brand-highlight" class="text-sky-400">Cable</span>Monitor
+                  Subsea<span id="brand-accent" class="text-sky-400">Cable</span>Monitor
                 </h1>
+                <span id="brand-badge" class="text-[10px] font-semibold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full">
+                  Transaksi Kabel
+                </span>
               </div>
               <p id="brand-subtitle" class="text-xs text-slate-400 hidden sm:block">
-                Sistem Analitik Logistik Kabel Laut &amp; Inventaris Depo
+                Sistem Analitik Logistik Kabel Laut &amp; Manajemen Inventaris Depo
               </p>
             </div>
           </div>
 
-          <!-- DATASET / MODULE SWITCHER (KABEL VS KITS) -->
-          <div class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-700/90">
+          <!-- Pengalih Modul (Transaksi Kabel / Transaksi Kit / Stok Kabel / Stok Kit) -->
+          <div class="flex items-center bg-slate-950/70 p-1 rounded-xl border border-slate-700/80 self-start sm:self-auto overflow-x-auto">
             <button
+              type="button"
               id="mod-btn-cable"
               onclick="switchModule('cable')"
-              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-600 text-white shadow-sm"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-600 text-white shadow-xs whitespace-nowrap"
             >
               <i class="fa-solid fa-network-wired"></i>
-              <span>Kabel Laut</span>
+              <span>Transaksi Kabel</span>
             </button>
             <button
+              type="button"
               id="mod-btn-kits"
               onclick="switchModule('kits')"
-              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white whitespace-nowrap"
             >
               <i class="fa-solid fa-toolbox"></i>
-              <span>Kits &amp; Jointing</span>
+              <span>Transaksi Kit</span>
+            </button>
+            <button
+              type="button"
+              id="mod-btn-stock"
+              onclick="switchModule('stock')"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white whitespace-nowrap"
+            >
+              <i class="fa-solid fa-warehouse"></i>
+              <span>Stok Kabel</span>
+            </button>
+            <button
+              type="button"
+              id="mod-btn-kits_stock"
+              onclick="switchModule('kits_stock')"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white whitespace-nowrap"
+            >
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span>Stok Kit</span>
             </button>
           </div>
         </div>
 
         <!-- Multi-Page Navigation Tabs -->
-        <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 overflow-x-auto">
+        <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 overflow-x-auto self-start xl:self-auto">
           <button
+            type="button"
             id="tab-btn-dashboard"
             onclick="switchTab('dashboard')"
             class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-sky-600 text-white shadow-sm"
@@ -77,16 +101,18 @@
           </button>
 
           <button
+            type="button"
             id="tab-btn-explorer"
             onclick="switchTab('explorer')"
             class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/60"
           >
             <i class="fa-solid fa-table"></i>
-            <span>Tabel Transaksi</span>
+            <span id="nav-table-label">Tabel Transaksi</span>
             <span id="nav-tx-count" class="ml-1 text-[11px] bg-slate-900/60 px-2 py-0.5 rounded-full text-slate-300">0</span>
           </button>
 
           <button
+            type="button"
             id="tab-btn-manage"
             onclick="switchTab('manage')"
             class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/60"
@@ -101,12 +127,12 @@
 
   <!-- GLOBAL FILTER BAR -->
   <div id="global-filter-bar" class="bg-white border-b border-slate-200 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <!-- Filter Tahun Multiple Choice Dropdown -->
+        <!-- Filter Multiple Choice Dropdown (Tahun untuk Transaksi / Cable Type untuk Stok Kabel / Kategori untuk Stok Kit) -->
         <div class="relative" id="year-dropdown-wrapper">
-          <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-            <i id="filter-cal-icon" class="fa-regular fa-calendar text-sky-600"></i>
+          <div id="primary-filter-header" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            <i class="fa-regular fa-calendar text-sky-600"></i>
             <span>Filter Tahun (tgl_transaksi)</span>
           </div>
           <button
@@ -125,7 +151,7 @@
             class="hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-lg z-40 p-2 space-y-1"
           >
             <div class="px-2 py-1 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-              <span>Pilih Tahun (Multiple)</span>
+              <span id="popover-filter-title">Pilih Tahun (Multiple)</span>
               <button
                 type="button"
                 id="btn-select-all-years"
@@ -136,15 +162,15 @@
               </button>
             </div>
             <div id="year-filter-container" class="max-h-52 overflow-y-auto space-y-0.5 pt-1">
-              <!-- Opsi checkbox tahun dirender dinamis -->
+              <!-- Opsi checkbox dirender dinamis -->
             </div>
           </div>
         </div>
 
         <!-- Filter Dimensi Lainnya -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <div id="secondary-filters-grid" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           <div>
-            <label for="filter-jenis" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label id="label-filter-dim1" for="filter-jenis" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Jenis Transaksi
             </label>
             <select
@@ -154,6 +180,42 @@
               <option value="ALL">Semua Jenis</option>
               <option value="inbound">Inbound (Masuk)</option>
               <option value="outbound">Outbound (Keluar)</option>
+            </select>
+          </div>
+
+          <div id="filter-core-wrapper" class="hidden">
+            <label for="filter-core" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Core Type
+            </label>
+            <select
+              id="filter-core"
+              class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
+            >
+              <option value="ALL">Semua Core Type</option>
+            </select>
+          </div>
+
+          <div id="filter-status-wrapper" class="hidden">
+            <label for="filter-status" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Cable Status
+            </label>
+            <select
+              id="filter-status"
+              class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
+            >
+              <option value="ALL">Semua Status</option>
+            </select>
+          </div>
+
+          <div id="filter-partnum-wrapper" class="hidden">
+            <label for="filter-partnum" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Part Number
+            </label>
+            <select
+              id="filter-partnum"
+              class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            >
+              <option value="ALL">Semua Part Number</option>
             </select>
           </div>
 
@@ -183,6 +245,7 @@
 
           <div class="flex items-end">
             <button
+              type="button"
               id="btn-reset-filters"
               class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5 border border-slate-200"
             >
@@ -196,13 +259,13 @@
   </div>
 
   <!-- MAIN CONTENT AREA -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- HALAMAN 1: DASHBOARD ANALITIK -->
     <section id="view-dashboard">
       <!-- Loading State -->
       <div id="dashboard-loading" class="bg-white rounded-2xl p-12 border border-slate-200/80 shadow-xs text-center max-w-xl mx-auto my-8">
-        <div id="loading-icon-box" class="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-sky-100">
+        <div class="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-sky-100">
           <i class="fa-solid fa-arrows-rotate text-2xl animate-spin"></i>
         </div>
         <h2 id="loading-title" class="text-lg font-bold text-slate-800">Memuat v_cable_transaction.csv...</h2>
@@ -213,23 +276,25 @@
 
       <!-- Empty State -->
       <div id="dashboard-empty" class="hidden bg-white rounded-2xl p-12 border border-slate-200/80 shadow-xs text-center max-w-xl mx-auto my-8">
-        <div id="empty-icon-box" class="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-sky-100">
+        <div class="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-sky-100">
           <i class="fa-solid fa-file-csv text-2xl"></i>
         </div>
         <h2 id="empty-title" class="text-lg font-bold text-slate-800">Belum Ada Data Transaksi</h2>
-        <p class="text-sm text-slate-500 mt-1.5 mb-6">
-          Pastikan file <code id="empty-filename" class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold">v_cable_transaction.csv</code> berada di direktori yang sama, atau unggah file CSV secara manual.
+        <p id="empty-desc" class="text-sm text-slate-500 mt-1.5 mb-6">
+          Pastikan file CSV berada di direktori yang sama, atau unggah file CSV secara manual.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3">
           <button
-            onclick="loadModuleDefaultCSV(activeModule, true)"
+            type="button"
+            id="btn-empty-reload"
+            onclick="loadModuleCSV(activeModule, true)"
             class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl border border-slate-200 transition"
           >
             <i class="fa-solid fa-arrows-rotate"></i>
-            <span id="empty-reload-label">Muat v_cable_transaction.csv</span>
+            <span id="empty-reload-label">Muat Ulang CSV</span>
           </button>
           <button
-            id="empty-upload-btn"
+            type="button"
             onclick="switchTab('manage')"
             class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition"
           >
@@ -241,13 +306,13 @@
 
       <!-- Analytics Content -->
       <div id="dashboard-content" class="hidden space-y-6">
-        <!-- INFO RENTANG TANGGAL TRANSAKSI -->
+        <!-- INFO RENTANG TANGGAL TRANSAKSI / INFO INVENTARIS -->
         <div class="bg-white rounded-2xl px-5 py-3.5 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
-            <i id="period-cal-icon" class="fa-regular fa-calendar-check text-sky-600 text-sm"></i>
-            <span>Periode Data Terfilter (<span id="period-module-name">Kabel Laut</span>):</span>
+            <i id="period-icon" class="fa-regular fa-calendar-check text-sky-600 text-sm"></i>
+            <span id="period-label">Periode Data Terfilter:</span>
           </div>
-          <div class="flex flex-wrap items-center gap-4 text-xs">
+          <div id="period-badges" class="flex flex-wrap items-center gap-4 text-xs">
             <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
               <span class="text-slate-500">Tanggal Awal Transaksi: </span>
               <strong id="info-min-date" class="text-slate-800">-</strong>
@@ -265,11 +330,11 @@
             <div class="flex items-start justify-between">
               <div>
                 <p id="kpi-inbound-title" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Inbound</p>
-                <h3 id="kpi-inbound-val" class="text-2xl font-bold text-slate-900 mt-1.5">0 <span class="text-sm font-medium text-slate-500">m</span></h3>
-                <p id="kpi-inbound-sub" class="text-xs font-semibold text-emerald-600 mt-1">0,00 km (0 tx)</p>
+                <h3 id="kpi-inbound-val" class="text-2xl font-bold text-slate-900 mt-1.5">0</h3>
+                <p id="kpi-inbound-sub" class="text-xs font-semibold text-emerald-600 mt-1">0 km (0 tx)</p>
               </div>
               <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
-                <i id="kpi-inbound-icon" class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center text-base"></i>
+                <i id="kpi-inbound-icon" class="fa-solid fa-arrow-down-left text-base"></i>
               </div>
             </div>
           </div>
@@ -278,11 +343,11 @@
             <div class="flex items-start justify-between">
               <div>
                 <p id="kpi-outbound-title" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Outbound</p>
-                <h3 id="kpi-outbound-val" class="text-2xl font-bold text-slate-900 mt-1.5">0 <span class="text-sm font-medium text-slate-500">m</span></h3>
-                <p id="kpi-outbound-sub" class="text-xs font-semibold text-amber-600 mt-1">0,00 km (0 tx)</p>
+                <h3 id="kpi-outbound-val" class="text-2xl font-bold text-slate-900 mt-1.5">0</h3>
+                <p id="kpi-outbound-sub" class="text-xs font-semibold text-amber-600 mt-1">0 km (0 tx)</p>
               </div>
               <div class="p-3 bg-amber-50 text-amber-600 rounded-xl border border-amber-100">
-                <i id="kpi-outbound-icon" class="fa-solid fa-arrow-up-right-from-square text-base"></i>
+                <i id="kpi-outbound-icon" class="fa-solid fa-arrow-up-right text-base"></i>
               </div>
             </div>
           </div>
@@ -290,12 +355,12 @@
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
             <div class="flex items-start justify-between">
               <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Net Flow (Selisih)</p>
-                <h3 id="kpi-net-val" class="text-2xl font-bold text-slate-900 mt-1.5">0 <span class="text-sm font-medium text-slate-500">m</span></h3>
-                <p id="kpi-net-sub" class="text-xs font-semibold text-sky-600 mt-1">0,00 km</p>
+                <p id="kpi-net-title" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Net Flow (Selisih)</p>
+                <h3 id="kpi-net-val" class="text-2xl font-bold text-slate-900 mt-1.5">0</h3>
+                <p id="kpi-net-sub" class="text-xs font-semibold text-sky-600 mt-1">0 km</p>
               </div>
-              <div id="kpi-net-icon-box" class="p-3 bg-sky-50 text-sky-600 rounded-xl border border-sky-100">
-                <i class="fa-solid fa-scale-balanced text-base"></i>
+              <div class="p-3 bg-sky-50 text-sky-600 rounded-xl border border-sky-100">
+                <i id="kpi-net-icon" class="fa-solid fa-scale-balanced text-base"></i>
               </div>
             </div>
           </div>
@@ -303,7 +368,7 @@
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
             <div class="flex items-start justify-between">
               <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Transaksi</p>
+                <p id="kpi-tx-title" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Transaksi</p>
                 <h3 id="kpi-total-tx" class="text-2xl font-bold text-slate-900 mt-1.5">0</h3>
                 <p id="kpi-avg-sub" class="text-xs font-medium text-indigo-600 mt-1">Rata-rata: 0 m/tx</p>
               </div>
@@ -314,7 +379,7 @@
           </div>
         </div>
 
-        <!-- CHARTS ROW 1: TREN BULANAN & MANUFACTURER -->
+        <!-- CHARTS ROW 1: TREN / CABLE TYPE & MANUFACTURER -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
             <div class="flex items-center justify-between mb-4">
@@ -342,7 +407,7 @@
           </div>
         </div>
 
-        <!-- CHARTS ROW 2: DOUGHNUT, GROUPED BAR & HORIZONTAL BAR -->
+        <!-- CHARTS ROW 2: CABLE TYPE/KATEGORI, ARMORING/SUB-KATEGORI & CORE TYPE/TOP ITEMS -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
             <div class="mb-4">
@@ -379,7 +444,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
           <div class="mb-4">
             <h2 id="depo-section-title" class="text-base font-bold text-slate-800">Ringkasan Aktivitas per Lokasi Depo</h2>
-            <p id="depo-section-sub" class="text-xs text-slate-500">Proporsi volume kabel masuk dan keluar di masing-masing depo</p>
+            <p id="depo-section-sub" class="text-xs text-slate-500">Proporsi volume masuk dan keluar di masing-masing depo</p>
           </div>
           <div id="depo-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Dirender dinamis -->
@@ -388,7 +453,7 @@
       </div>
     </section>
 
-    <!-- HALAMAN 2: TABEL TRANSAKSI -->
+    <!-- HALAMAN 2: TABEL DATA -->
     <section id="view-explorer" class="hidden">
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -405,11 +470,12 @@
               <input
                 type="text"
                 id="table-search-input"
-                placeholder="Cari data transaksi..."
+                placeholder="Cari data di dalam tabel..."
                 class="w-full sm:w-72 pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
             <button
+              type="button"
               id="btn-export-csv"
               class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs"
             >
@@ -422,7 +488,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead id="table-head">
-              <!-- Header dirender dinamis -->
+              <!-- Header kolom dirender dinamis -->
             </thead>
             <tbody id="table-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
               <!-- Baris dirender dinamis -->
@@ -433,7 +499,7 @@
         <!-- Pagination Footer -->
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
           <div id="table-pagination-info">
-            Menampilkan <strong>0</strong> dari <strong>0</strong> transaksi
+            Menampilkan <strong>0</strong> dari <strong>0</strong> baris
           </div>
           <div class="flex items-center gap-2">
             <select
@@ -448,6 +514,7 @@
             </select>
             <div id="pagination-controls" class="flex items-center gap-1">
               <button
+                type="button"
                 id="btn-prev-page"
                 class="p-1.5 px-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40"
               >
@@ -455,6 +522,7 @@
               </button>
               <span id="page-indicator" class="px-2.5 font-semibold text-slate-700">1 / 1</span>
               <button
+                type="button"
                 id="btn-next-page"
                 class="p-1.5 px-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40"
               >
@@ -476,20 +544,19 @@
                 <i class="fa-solid fa-file-csv text-lg"></i>
               </div>
               <div>
-                <h2 id="import-title" class="text-base font-bold text-slate-800">Impor Dataset Kabel Laut via CSV</h2>
-                <p id="import-sub" class="text-xs text-slate-500">Unggah file CSV transaksi kabel laut untuk mulai menampilkan analitik</p>
+                <h2 id="manage-title" class="text-base font-bold text-slate-800">Impor Dataset via CSV</h2>
+                <p id="manage-subtitle" class="text-xs text-slate-500">Unggah file CSV untuk modul aktif saat ini</p>
               </div>
             </div>
 
             <div
-              id="csv-dropzone"
               onclick="document.getElementById('csv-file-input').click()"
               class="border-2 border-dashed border-slate-300 hover:border-sky-500 hover:bg-sky-50/40 rounded-2xl p-10 text-center cursor-pointer transition"
             >
-              <i id="import-cloud-icon" class="fa-solid fa-cloud-arrow-up text-4xl text-sky-500 mb-3"></i>
+              <i class="fa-solid fa-cloud-arrow-up text-4xl text-sky-500 mb-3"></i>
               <p class="text-sm font-semibold text-slate-700">Klik untuk memilih file CSV</p>
-              <p id="import-hint" class="text-xs text-slate-500 mt-1">
-                Data akan dimuat ke modul aktif saat ini.
+              <p id="manage-hint" class="text-xs text-slate-500 mt-1">
+                Mendukung seluruh kolom dari file CSV secara otomatis.
               </p>
               <input
                 id="csv-file-input"
@@ -502,16 +569,18 @@
 
           <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <button
+              type="button"
               id="btn-reload-default"
-              onclick="loadModuleDefaultCSV(activeModule, true); switchTab('dashboard');"
+              onclick="loadModuleCSV(activeModule, true); switchTab('dashboard');"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl transition"
             >
               <i class="fa-solid fa-arrows-rotate"></i>
-              <span id="btn-reload-text">Muat Ulang v_cable_transaction.csv</span>
+              <span id="reload-btn-label">Muat Ulang v_cable_transaction.csv</span>
             </button>
             <button
+              type="button"
               id="btn-clear-data"
-              onclick="clearCurrentModuleDataset()"
+              onclick="clearActiveDataset()"
               class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition"
             >
               Kosongkan Data (0 baris)
@@ -531,18 +600,15 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI DUA MODUL TERPADU (KABEL LAUT & KITS)
+    // 1. KONFIGURASI MULTI-MODUL (KABEL, KITS, STOK KABEL & STOK KIT)
     // =========================================================================
     const CHART_COLORS = ['#0284c7', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#f43f5e', '#64748b'];
     const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
-    let activeModule = 'cable'; // 'cable' | 'kits'
-    let activeTab = 'dashboard'; // 'dashboard' | 'explorer' | 'manage'
-    const chartInstances = {};
-
     const modules = {
       cable: {
         id: 'cable',
+        mode: 'transaction',
         defaultFile: './v_cable_transaction.csv',
         theme: 'sky',
         data: [],
@@ -560,6 +626,9 @@
         isLoading: true,
         selectedYears: [],
         selectedJenis: 'ALL',
+        selectedCore: 'ALL',
+        selectedStatus: 'ALL',
+        selectedPartNum: 'ALL',
         selectedDepo: 'ALL',
         selectedMfg: 'ALL',
         searchQuery: '',
@@ -570,6 +639,7 @@
       },
       kits: {
         id: 'kits',
+        mode: 'transaction',
         defaultFile: './v_kits_transaction.csv',
         theme: 'indigo',
         data: [],
@@ -587,6 +657,9 @@
         isLoading: true,
         selectedYears: [],
         selectedJenis: 'ALL',
+        selectedCore: 'ALL',
+        selectedStatus: 'ALL',
+        selectedPartNum: 'ALL',
         selectedDepo: 'ALL',
         selectedMfg: 'ALL',
         searchQuery: '',
@@ -594,8 +667,77 @@
         sortDirection: 'desc',
         currentPage: 1,
         rowsPerPage: 15
+      },
+      stock: {
+        id: 'stock',
+        mode: 'inventory',
+        defaultFile: './v_list_cable.csv',
+        theme: 'teal',
+        data: [],
+        columns: [],
+        schema: {
+          dateCol: '',
+          jenisCol: '',
+          depoCol: 'lokasi depo',
+          mfgCol: 'manufacturer',
+          qtyCol: 'panjang (mtr)',
+          cat1Col: 'cable_type',
+          cat2Col: 'armoring',
+          cat3Col: 'core_type',
+          statusCol: 'cable_status'
+        },
+        isLoading: true,
+        selectedYears: [], // Menyimpan multiple pilihan Cable Type
+        selectedJenis: 'ALL', // Menyimpan pilihan Armoring
+        selectedCore: 'ALL', // Menyimpan pilihan Core Type
+        selectedStatus: 'ALL', // Menyimpan pilihan Cable Status
+        selectedPartNum: 'ALL',
+        selectedDepo: 'ALL',
+        selectedMfg: 'ALL',
+        searchQuery: '',
+        sortKey: 'panjang (mtr)',
+        sortDirection: 'desc',
+        currentPage: 1,
+        rowsPerPage: 15
+      },
+      kits_stock: {
+        id: 'kits_stock',
+        mode: 'inventory',
+        defaultFile: './v_list_kits.csv',
+        theme: 'emerald',
+        data: [],
+        columns: [],
+        schema: {
+          dateCol: '',
+          jenisCol: '',
+          depoCol: 'lokasi depo',
+          mfgCol: 'manufacturer',
+          qtyCol: 'qty',
+          cat1Col: '',
+          cat2Col: '',
+          cat3Col: '',
+          partCol: '',
+          statusCol: ''
+        },
+        isLoading: true,
+        selectedYears: [], // Menyimpan multiple pilihan Kategori/Tipe Kits
+        selectedJenis: 'ALL', // Menyimpan pilihan Sub-kategori / Satuan / Armoring
+        selectedCore: 'ALL',
+        selectedStatus: 'ALL',
+        selectedPartNum: 'ALL', // Menyimpan pilihan Part Number
+        selectedDepo: 'ALL',
+        selectedMfg: 'ALL',
+        searchQuery: '',
+        sortKey: 'qty',
+        sortDirection: 'desc',
+        currentPage: 1,
+        rowsPerPage: 15
       }
     };
+
+    let activeModule = 'cable';
+    let activeTab = 'dashboard';
+    const chartInstances = {};
 
     // =========================================================================
     // 2. HELPER FORMATTING & TOAST
@@ -641,9 +783,9 @@
     }
 
     // =========================================================================
-    // 3. PARSER CSV ADAPTIF UNTUK KABEL LAUT & KITS
+    // 3. PARSER CSV ADAPTIF & DETEKSI SKEMA KOLOM PER MODUL
     // =========================================================================
-    function detectSchema(moduleKey, headers) {
+    function detectSchema(headers, moduleKey) {
       const findCol = (patterns) => {
         for (const p of patterns) {
           const found = headers.find(h => h.toLowerCase().includes(p));
@@ -653,34 +795,57 @@
       };
 
       const dateCol = findCol(['tgl_transaksi', 'tgl', 'tanggal', 'date']) || headers[0];
-      const jenisCol = findCol(['jenis transaksi', 'jenis_transaksi', 'jenis', 'direction']);
+      const jenisCol = findCol(['jenis transaksi', 'jenis_transaksi', 'jenis', 'type_tx', 'direction']);
       const depoCol = findCol(['lokasi depo', 'lokasi_depo', 'depo', 'warehouse', 'gudang', 'lokasi']);
       const mfgCol = findCol(['manufacturer', 'pabrik', 'merk', 'brand', 'vendor']);
 
-      if (moduleKey === 'cable') {
-        const qtyCol = findCol(['panjang (mtr)', 'panjang', 'length', 'mtr']) || 'panjang (mtr)';
-        const cat1Col = findCol(['cable_type', 'cable']) || 'cable_type';
+      if (moduleKey === 'cable' || moduleKey === 'stock') {
+        const qtyCol = findCol(['panjang (mtr)', 'panjang', 'length', 'mtr']) || headers[headers.length - 1];
+        const cat1Col = findCol(['cable_type', 'cable type', 'tipe_kabel']) || 'cable_type';
         const cat2Col = findCol(['armoring', 'armor']) || 'armoring';
-        const cat3Col = findCol(['core_type', 'core']) || 'core_type';
-        return { dateCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col };
+        const cat3Col = findCol(['core_type', 'core type', 'core']) || 'core_type';
+        const statusCol = findCol(['cable_status', 'cable status', 'status']) || 'cable_status';
+        return {
+          dateCol: moduleKey === 'stock' ? '' : dateCol,
+          jenisCol: moduleKey === 'stock' ? '' : jenisCol,
+          depoCol,
+          mfgCol,
+          qtyCol,
+          cat1Col,
+          cat2Col,
+          cat3Col,
+          statusCol
+        };
       } else {
-        const qtyCol = findCol(['qty', 'jumlah', 'quantity', 'volume', 'total', 'pcs', 'unit', 'set']);
+        const qtyCol = findCol(['qty', 'stok', 'stock', 'jumlah', 'quantity', 'volume', 'total', 'pcs', 'unit', 'set']);
         const unitCol = findCol(['satuan', 'uom', 'unit']);
-        const excluded = new Set([dateCol, jenisCol, depoCol, mfgCol, qtyCol, unitCol, 'id', 'no', 'keterangan', 'remarks', 'note', 'catatan']);
+        const statusCol = findCol(['status', 'kondisi', 'condition']);
+        const partCol = findCol(['part_number', 'part number', 'partnumber', 'part_no', 'pn', 'kode_part', 'kode']);
+        const excluded = new Set([dateCol, jenisCol, depoCol, mfgCol, qtyCol, unitCol, statusCol, 'id', 'no', 'keterangan', 'remarks', 'note', 'catatan']);
         const descriptiveCols = headers.filter(h => {
           const low = h.toLowerCase();
-          return !excluded.has(h) && !low.includes('ship') && !low.includes('project') && !low.includes('system');
+          return !excluded.has(h) && !low.includes('ship') && !low.includes('project') && !low.includes('system') && !low.includes('label');
         });
 
         const cat1Col = findCol(['kategori', 'category', 'jenis_kit', 'kits_type', 'kit_type', 'tipe', 'type', 'kelompok', 'group']) || descriptiveCols[0] || mfgCol;
         const cat2Col = findCol(['sub_kategori', 'armoring', 'cable_type', 'kabel', 'satuan', 'uom', 'spesifikasi', 'spec', 'model']) || descriptiveCols[1] || unitCol || cat1Col;
         const cat3Col = findCol(['nama_kit', 'kit_name', 'kits_name', 'nama_barang', 'item_name', 'nama_item', 'material', 'deskripsi', 'description', 'part_name', 'part_number', 'kode']) || descriptiveCols[0] || cat1Col;
-
-        return { dateCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col };
+        return {
+          dateCol: moduleKey === 'kits_stock' ? '' : dateCol,
+          jenisCol: moduleKey === 'kits_stock' ? '' : jenisCol,
+          depoCol,
+          mfgCol,
+          qtyCol,
+          cat1Col,
+          cat2Col,
+          cat3Col: moduleKey === 'kits_stock' && partCol ? partCol : cat3Col,
+          partCol,
+          statusCol
+        };
       }
     }
 
-    function parseCSVForModule(moduleKey, text) {
+    function parseCSVText(text, moduleKey) {
       const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
       if (lines.length < 2) throw new Error('File kosong');
 
@@ -707,7 +872,7 @@
       };
 
       const headers = parseCSVLine(lines[0]).filter(h => h !== '');
-      const schema = detectSchema(moduleKey, headers);
+      const schema = detectSchema(headers, moduleKey);
 
       const parsedRows = [];
       for (let i = 1; i < lines.length; i++) {
@@ -718,7 +883,7 @@
         headers.forEach((h, idx) => {
           let val = cols[idx] !== undefined ? cols[idx] : '';
 
-          if (h === schema.dateCol && val) {
+          if (schema.dateCol && h === schema.dateCol && val) {
             let rawDate = val.split(' ')[0];
             if (/^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(rawDate)) {
               const [d, m, y] = rawDate.split(/[/-]/);
@@ -727,7 +892,7 @@
             val = rawDate;
           }
 
-          if (h === schema.qtyCol) {
+          if (schema.qtyCol && h === schema.qtyCol) {
             let rawNumStr = String(val || '0').replace(/\s/g, '');
             if (rawNumStr.includes(',') && rawNumStr.includes('.')) {
               rawNumStr = rawNumStr.replace(/,/g, '');
@@ -737,7 +902,7 @@
             val = parseFloat(rawNumStr) || 0;
           }
 
-          if (h === schema.jenisCol && val) {
+          if (schema.jenisCol && h === schema.jenisCol && val) {
             const low = val.toLowerCase();
             if (low.includes('out') || low.includes('keluar')) val = 'outbound';
             else if (low.includes('in') || low.includes('masuk')) val = 'inbound';
@@ -752,7 +917,7 @@
       return { headers, schema, parsedRows };
     }
 
-    async function loadModuleDefaultCSV(moduleKey, notify = false) {
+    async function loadModuleCSV(moduleKey, notify = false) {
       const mod = modules[moduleKey];
       mod.isLoading = true;
       if (activeModule === moduleKey) renderAll();
@@ -761,26 +926,28 @@
         const response = await fetch(mod.defaultFile);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const text = await response.text();
-        const { headers, schema, parsedRows } = parseCSVForModule(moduleKey, text);
+        const { headers, schema, parsedRows } = parseCSVText(text, moduleKey);
         if (parsedRows.length > 0) {
           mod.columns = headers;
           mod.schema = schema;
           mod.data = parsedRows;
-          mod.sortKey = schema.dateCol || headers[0];
+          mod.sortKey = schema.dateCol || schema.qtyCol || headers[0];
           mod.selectedYears = [];
           mod.selectedJenis = 'ALL';
+          mod.selectedCore = 'ALL';
+          mod.selectedStatus = 'ALL';
+          mod.selectedPartNum = 'ALL';
           mod.selectedDepo = 'ALL';
           mod.selectedMfg = 'ALL';
           mod.currentPage = 1;
           if (notify) {
-            const fileLabel = mod.defaultFile.replace('./', '');
-            triggerToast(`Berhasil memuat ${parsedRows.length} transaksi dari ${fileLabel}`);
+            const labelJenis = mod.mode === 'inventory' ? 'baris stok' : 'transaksi';
+            triggerToast(`Berhasil memuat ${parsedRows.length} ${labelJenis} dari ${mod.defaultFile.replace('./', '')}`);
           }
         }
       } catch (err) {
         if (notify) {
-          const fileLabel = mod.defaultFile.replace('./', '');
-          triggerToast(`File ${fileLabel} tidak ditemukan di direktori yang sama`);
+          triggerToast(`File ${mod.defaultFile.replace('./', '')} tidak ditemukan di direktori yang sama`);
         }
       } finally {
         mod.isLoading = false;
@@ -791,113 +958,207 @@
       }
     }
 
-    function clearCurrentModuleDataset() {
+    function clearActiveDataset() {
       const mod = modules[activeModule];
       mod.data = [];
       mod.columns = [];
       mod.selectedYears = [];
       mod.selectedJenis = 'ALL';
+      mod.selectedCore = 'ALL';
+      mod.selectedStatus = 'ALL';
+      mod.selectedPartNum = 'ALL';
       mod.selectedDepo = 'ALL';
       mod.selectedMfg = 'ALL';
       mod.currentPage = 1;
       syncFilterOptions();
       switchTab('dashboard');
-      triggerToast(`Dataset ${activeModule === 'cable' ? 'Kabel Laut' : 'Kits'} berhasil dikosongkan`);
+      triggerToast('Dataset modul aktif berhasil dikosongkan');
     }
 
     // =========================================================================
-    // 4. PENGALIH MODUL (KABEL VS KITS) & TEMA DINAMIS
+    // 4. PENGALIH MODUL, NAVIGASI TAB & FILTER DINAMIS
     // =========================================================================
-    function applyModuleBranding() {
+    function updateThemeAndLabels() {
       const isCable = activeModule === 'cable';
-      const primaryBg = isCable ? 'bg-sky-600' : 'bg-indigo-600';
-      const primaryHover = isCable ? 'hover:bg-sky-700' : 'hover:bg-indigo-700';
+      const isKits = activeModule === 'kits';
+      const isStock = activeModule === 'stock';
+      const isKitsStock = activeModule === 'kits_stock';
+      const isInventory = isStock || isKitsStock;
 
-      // Header Branding
+      let activeBtnCls = 'bg-sky-600 text-white shadow-xs';
+      let accentText = 'text-sky-600';
+      if (isKits) {
+        activeBtnCls = 'bg-indigo-600 text-white shadow-xs';
+        accentText = 'text-indigo-600';
+      } else if (isStock) {
+        activeBtnCls = 'bg-teal-600 text-white shadow-xs';
+        accentText = 'text-teal-600';
+      } else if (isKitsStock) {
+        activeBtnCls = 'bg-emerald-600 text-white shadow-xs';
+        accentText = 'text-emerald-600';
+      }
+
+      // Module Switcher Buttons
+      const modButtons = {
+        cable: document.getElementById('mod-btn-cable'),
+        kits: document.getElementById('mod-btn-kits'),
+        stock: document.getElementById('mod-btn-stock'),
+        kits_stock: document.getElementById('mod-btn-kits_stock')
+      };
+
+      Object.keys(modButtons).forEach(key => {
+        const btn = modButtons[key];
+        if (key === activeModule) {
+          btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${activeBtnCls}`;
+        } else {
+          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white whitespace-nowrap';
+        }
+      });
+
+      // Brand Header
       const iconBox = document.getElementById('brand-icon-box');
       const icon = document.getElementById('brand-icon');
-      const highlight = document.getElementById('brand-highlight');
+      const accent = document.getElementById('brand-accent');
+      const badge = document.getElementById('brand-badge');
       const subtitle = document.getElementById('brand-subtitle');
+      const navTableLabel = document.getElementById('nav-table-label');
 
       if (isCable) {
         iconBox.className = 'bg-sky-500/20 border border-sky-400/30 p-2.5 rounded-xl text-sky-400 transition-colors';
         icon.className = 'fa-solid fa-anchor text-xl';
-        highlight.textContent = 'Cable';
-        highlight.className = 'text-sky-400';
-        subtitle.textContent = 'Sistem Analitik Logistik Kabel Laut & Inventaris Depo';
-      } else {
+        accent.className = 'text-sky-400';
+        accent.textContent = 'Cable';
+        badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full';
+        badge.textContent = 'Transaksi Kabel';
+        subtitle.textContent = 'Sistem Analitik Logistik Kabel Laut & Manajemen Inventaris Depo';
+        navTableLabel.textContent = 'Tabel Transaksi';
+      } else if (isKits) {
         iconBox.className = 'bg-indigo-500/20 border border-indigo-400/30 p-2.5 rounded-xl text-indigo-400 transition-colors';
         icon.className = 'fa-solid fa-toolbox text-xl';
-        highlight.textContent = 'Kits';
-        highlight.className = 'text-indigo-400';
+        accent.className = 'text-indigo-400';
+        accent.textContent = 'Kits';
+        badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full';
+        badge.textContent = 'Transaksi Kit';
         subtitle.textContent = 'Sistem Analitik Logistik Kits, Jointing & Aksesoris Kabel Laut';
-      }
-
-      // Module Switcher Buttons
-      const btnCable = document.getElementById('mod-btn-cable');
-      const btnKits = document.getElementById('mod-btn-kits');
-      if (isCable) {
-        btnCable.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-600 text-white shadow-sm';
-        btnKits.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800';
+        navTableLabel.textContent = 'Tabel Transaksi';
+      } else if (isStock) {
+        iconBox.className = 'bg-teal-500/20 border border-teal-400/30 p-2.5 rounded-xl text-teal-400 transition-colors';
+        icon.className = 'fa-solid fa-warehouse text-xl';
+        accent.className = 'text-teal-400';
+        accent.textContent = 'Stock';
+        badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full';
+        badge.textContent = 'Stok Kabel';
+        subtitle.textContent = 'Monitoring Inventaris & Kapasitas Stok Kabel Laut di Depo';
+        navTableLabel.textContent = 'Tabel Stok';
       } else {
-        btnKits.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm';
-        btnCable.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800';
+        iconBox.className = 'bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl text-emerald-400 transition-colors';
+        icon.className = 'fa-solid fa-boxes-stacked text-xl';
+        accent.className = 'text-emerald-400';
+        accent.textContent = 'KitsStock';
+        badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full';
+        badge.textContent = 'Stok Kit';
+        subtitle.textContent = 'Monitoring Inventaris & Ketersediaan Stok Kits & Jointing di Depo';
+        navTableLabel.textContent = 'Tabel Stok';
       }
 
-      // Active Tab Styling
+      // Filter Bar Labels
+      const secondaryGrid = document.getElementById('secondary-filters-grid');
+      const coreWrapper = document.getElementById('filter-core-wrapper');
+      const statusWrapper = document.getElementById('filter-status-wrapper');
+      const partNumWrapper = document.getElementById('filter-partnum-wrapper');
+      const { cat1Col, cat2Col } = modules[activeModule].schema;
+
+      if (isStock) {
+        document.getElementById('primary-filter-header').innerHTML = `<i class="fa-solid fa-filter ${accentText}"></i><span>Filter Cable Type (Multiple)</span>`;
+        document.getElementById('popover-filter-title').textContent = 'Pilih Cable Type';
+        document.getElementById('btn-select-all-years').textContent = 'Semua Tipe';
+        document.getElementById('label-filter-dim1').textContent = 'Armoring';
+        secondaryGrid.className = 'grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5';
+        coreWrapper.classList.remove('hidden');
+        statusWrapper.classList.remove('hidden');
+        partNumWrapper.classList.add('hidden');
+      } else if (isKitsStock) {
+        const cat1Label = cat1Col ? formatHeaderLabel(cat1Col) : 'Kategori Kits';
+        const cat2Label = cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe / Spesifikasi';
+        document.getElementById('primary-filter-header').innerHTML = `<i class="fa-solid fa-filter ${accentText}"></i><span>Filter ${cat1Label}</span>`;
+        document.getElementById('popover-filter-title').textContent = `Pilih ${cat1Label}`;
+        document.getElementById('btn-select-all-years').textContent = 'Semua Kategori';
+        document.getElementById('label-filter-dim1').textContent = cat2Label;
+        secondaryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5';
+        coreWrapper.classList.add('hidden');
+        statusWrapper.classList.add('hidden');
+        partNumWrapper.classList.remove('hidden');
+      } else {
+        document.getElementById('primary-filter-header').innerHTML = `<i class="fa-regular fa-calendar ${accentText}"></i><span>Filter Tahun (tgl_transaksi)</span>`;
+        document.getElementById('popover-filter-title').textContent = 'Pilih Tahun (Multiple)';
+        document.getElementById('btn-select-all-years').textContent = 'Semua Tahun';
+        document.getElementById('label-filter-dim1').textContent = 'Jenis Transaksi';
+        secondaryGrid.className = 'grid grid-cols-1 sm:grid-cols-4 gap-2.5';
+        coreWrapper.classList.add('hidden');
+        statusWrapper.classList.add('hidden');
+        partNumWrapper.classList.add('hidden');
+      }
+      document.getElementById('btn-select-all-years').className = `${accentText} hover:underline`;
+
+      // Active Nav Tab Button Color
+      const tabActiveBg = isCable ? 'bg-sky-600' : isKits ? 'bg-indigo-600' : isStock ? 'bg-teal-600' : 'bg-emerald-600';
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-sky-600', 'bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('bg-sky-600', 'bg-indigo-600', 'bg-teal-600', 'bg-emerald-600', 'text-white', 'shadow-sm');
         btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-700/60');
       });
-      const activeTabBtn = document.getElementById(`tab-btn-${activeTab}`);
-      if (activeTabBtn) {
-        activeTabBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-700/60');
-        activeTabBtn.classList.add(primaryBg, 'text-white', 'shadow-sm');
+      const activeBtn = document.getElementById(`tab-btn-${activeTab}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-700/60');
+        activeBtn.classList.add(tabActiveBg, 'text-white', 'shadow-sm');
       }
 
-      // Filter Accent Icons & Labels
-      document.getElementById('filter-cal-icon').className = `fa-regular fa-calendar ${isCable ? 'text-sky-600' : 'text-indigo-600'}`;
-      document.getElementById('btn-select-all-years').className = `${isCable ? 'text-sky-600' : 'text-indigo-600'} hover:underline`;
-      document.getElementById('period-cal-icon').className = `fa-regular fa-calendar-check ${isCable ? 'text-sky-600' : 'text-indigo-600'} text-sm`;
-      document.getElementById('period-module-name').textContent = isCable ? 'Kabel Laut' : 'Kits & Jointing';
-
-      // Loading / Empty / Import Labels
-      const fileName = isCable ? 'v_cable_transaction.csv' : 'v_kits_transaction.csv';
+      // Labels for Loading, Empty, Manage, Table
+      const fileName = modules[activeModule].defaultFile.replace('./', '');
       document.getElementById('loading-title').textContent = `Memuat ${fileName}...`;
-      document.getElementById('empty-title').textContent = isCable ? 'Belum Ada Data Transaksi Kabel' : 'Belum Ada Data Transaksi Kits';
-      document.getElementById('empty-filename').textContent = fileName;
+      document.getElementById('empty-title').textContent = isInventory ? 'Belum Ada Data Stok' : 'Belum Ada Data Transaksi';
+      document.getElementById('empty-desc').innerHTML = `Pastikan file <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold">${fileName}</code> berada di direktori yang sama, atau unggah file CSV secara manual.`;
       document.getElementById('empty-reload-label').textContent = `Muat ${fileName}`;
-      document.getElementById('empty-upload-btn').className = `inline-flex items-center gap-2 ${primaryBg} ${primaryHover} text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition`;
+      document.getElementById('reload-btn-label').textContent = `Muat Ulang ${fileName}`;
+      document.getElementById('manage-title').textContent = isCable
+        ? 'Impor Dataset Transaksi Kabel via CSV'
+        : isKits
+          ? 'Impor Dataset Transaksi Kit via CSV'
+          : isStock
+            ? 'Impor Dataset Stok Kabel via CSV'
+            : 'Impor Dataset Stok Kit via CSV';
+      document.getElementById('manage-subtitle').innerHTML = `Unggah file <code class="bg-slate-100 px-1 rounded">${fileName}</code> atau file CSV pengganti`;
+      document.getElementById('manage-hint').innerHTML = `Mendukung seluruh kolom dari <code class="bg-slate-100 px-1 rounded">${fileName}</code> secara otomatis.`;
 
-      document.getElementById('import-title').textContent = isCable ? 'Impor Dataset Kabel Laut via CSV' : 'Impor Dataset Kits via CSV';
-      document.getElementById('import-sub').textContent = `Unggah file ${fileName} atau file CSV terkait untuk menampilkan analitik`;
-      document.getElementById('import-cloud-icon').className = `fa-solid fa-cloud-arrow-up text-4xl ${isCable ? 'text-sky-500' : 'text-indigo-500'} mb-3`;
-      document.getElementById('btn-reload-text').textContent = `Muat Ulang ${fileName}`;
-      document.getElementById('btn-reload-default').className = `inline-flex items-center gap-1.5 text-xs font-semibold ${
-        isCable ? 'text-sky-700 bg-sky-50 hover:bg-sky-100 border-sky-200' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border-indigo-200'
-      } border px-3 py-2 rounded-xl transition`;
-
-      // Table & Search Placeholder
-      document.getElementById('table-title').textContent = isCable ? 'Rincian Transaksi Kabel Laut' : 'Rincian Transaksi Kits Kabel Laut';
-      document.getElementById('table-sub').textContent = `Menampilkan seluruh kolom data dari ${fileName} secara dinamis`;
-      document.getElementById('table-search-input').placeholder = isCable
-        ? 'Cari kapal, project, system, kabel...'
-        : 'Cari nama kits, part number, kapal, project...';
-      document.getElementById('table-search-input').value = modules[activeModule].searchQuery;
-      document.getElementById('rows-per-page').value = String(modules[activeModule].rowsPerPage);
+      document.getElementById('table-title').textContent = isCable
+        ? 'Rincian Transaksi Kabel Laut'
+        : isKits
+          ? 'Rincian Transaksi Kits Kabel Laut'
+          : isStock
+            ? 'Daftar Inventaris Stok Kabel Laut'
+            : 'Daftar Inventaris Stok Kits & Jointing';
+      document.getElementById('table-sub').textContent = isStock
+        ? 'Menampilkan seluruh kolom dari v_list_cable.csv termasuk label_id dan system'
+        : isKitsStock
+          ? 'Menampilkan seluruh kolom data inventaris dari v_list_kits.csv'
+          : isCable
+            ? 'Menampilkan seluruh kolom termasuk ship_name, project_name, dan system'
+            : 'Menampilkan seluruh kolom data dari v_kits_transaction.csv secara dinamis';
     }
 
     function switchModule(moduleKey) {
-      if (activeModule === moduleKey) return;
+      if (!modules[moduleKey]) return;
       activeModule = moduleKey;
-      applyModuleBranding();
+      const mod = modules[activeModule];
+      document.getElementById('table-search-input').value = mod.searchQuery;
+      document.getElementById('rows-per-page').value = String(mod.rowsPerPage);
+      updateThemeAndLabels();
       syncFilterOptions();
       renderAll();
     }
 
     function switchTab(tabName) {
       activeTab = tabName;
-      applyModuleBranding();
+      updateThemeAndLabels();
 
       const filterBar = document.getElementById('global-filter-bar');
       if (tabName === 'manage') {
@@ -913,56 +1174,72 @@
       renderAll();
     }
 
-    // =========================================================================
-    // 5. FILTER MULTIPLE CHOICE TAHUN & DIMENSI LAINNYA
-    // =========================================================================
     function syncFilterOptions() {
       const mod = modules[activeModule];
-      const { dateCol, depoCol, mfgCol } = mod.schema;
+      const { dateCol, depoCol, mfgCol, cat1Col, cat2Col, cat3Col, partCol, statusCol } = mod.schema;
       const isCable = activeModule === 'cable';
+      const isStock = activeModule === 'stock';
+      const isKitsStock = activeModule === 'kits_stock';
+      const isInventory = mod.mode === 'inventory';
 
-      // Tahun (Multiple Choice Checkbox Dropdown)
-      const years = Array.from(new Set(mod.data.map(r => extractYear(r[dateCol])).filter(Boolean))).sort();
+      const activeCheckBg = isCable
+        ? 'bg-sky-50 text-sky-700 font-semibold'
+        : activeModule === 'kits'
+          ? 'bg-indigo-50 text-indigo-700 font-semibold'
+          : isStock
+            ? 'bg-teal-50 text-teal-700 font-semibold'
+            : 'bg-emerald-50 text-emerald-700 font-semibold';
+      const checkboxColor = isCable
+        ? 'text-sky-600 focus:ring-sky-500'
+        : activeModule === 'kits'
+          ? 'text-indigo-600 focus:ring-indigo-500'
+          : isStock
+            ? 'text-teal-600 focus:ring-teal-500'
+            : 'text-emerald-600 focus:ring-emerald-500';
+
+      // Primary Multiple Choice Options (Tahun vs Cable Type vs Kategori Kits)
+      const primaryOptions = isInventory
+        ? (cat1Col ? Array.from(new Set(mod.data.map(r => r[cat1Col]).filter(Boolean))).sort() : [])
+        : Array.from(new Set(mod.data.map(r => extractYear(r[dateCol])).filter(Boolean))).sort();
+
       const yearContainer = document.getElementById('year-filter-container');
       const yearLabelEl = document.getElementById('year-dropdown-label');
       yearContainer.innerHTML = '';
 
       const sortedSel = [...mod.selectedYears].sort();
       if (sortedSel.length === 0) {
-        yearLabelEl.textContent = 'Semua Tahun';
-      } else if (sortedSel.length <= 3) {
-        yearLabelEl.textContent = `Tahun: ${sortedSel.join(', ')}`;
+        yearLabelEl.textContent = isStock ? 'Semua Cable Type' : isKitsStock ? 'Semua Kategori' : 'Semua Tahun';
+      } else if (sortedSel.length <= 2) {
+        yearLabelEl.textContent = isInventory ? sortedSel.join(', ') : `Tahun: ${sortedSel.join(', ')}`;
       } else {
-        yearLabelEl.textContent = `${sortedSel.length} Tahun Dipilih`;
+        yearLabelEl.textContent = isInventory ? `${sortedSel.length} Dipilih` : `${sortedSel.length} Tahun Dipilih`;
       }
 
-      if (years.length === 0) {
-        yearContainer.innerHTML = '<div class="px-2.5 py-2 text-xs text-slate-400">Tidak ada data tahun</div>';
+      if (primaryOptions.length === 0) {
+        yearContainer.innerHTML = `<div class="px-2.5 py-2 text-xs text-slate-400">Tidak ada data pilihan</div>`;
       } else {
-        years.forEach(yr => {
-          const isChecked = mod.selectedYears.includes(yr);
-          const activeClasses = isCable ? 'bg-sky-50 text-sky-700 font-semibold' : 'bg-indigo-50 text-indigo-700 font-semibold';
-          const checkboxAccent = isCable ? 'text-sky-600 focus:ring-sky-500' : 'text-indigo-600 focus:ring-indigo-500';
+        primaryOptions.forEach(optVal => {
+          const isChecked = mod.selectedYears.includes(optVal);
           const label = document.createElement('label');
           label.className = `flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm cursor-pointer transition select-none ${
-            isChecked ? activeClasses : 'text-slate-700 hover:bg-slate-50'
+            isChecked ? activeCheckBg : 'text-slate-700 hover:bg-slate-50'
           }`;
           label.innerHTML = `
             <input
               type="checkbox"
-              value="${yr}"
+              value="${optVal}"
               ${isChecked ? 'checked' : ''}
-              class="w-4 h-4 rounded border-slate-300 ${checkboxAccent} cursor-pointer"
+              class="w-4 h-4 rounded border-slate-300 ${checkboxColor} cursor-pointer"
             />
-            <span>Tahun ${yr}</span>
+            <span class="truncate">${isInventory ? optVal : `Tahun ${optVal}`}</span>
           `;
           const checkbox = label.querySelector('input');
           checkbox.addEventListener('change', () => {
             if (checkbox.checked) {
-              const next = [...mod.selectedYears, yr];
-              mod.selectedYears = next.length === years.length ? [] : next;
+              const next = [...mod.selectedYears, optVal];
+              mod.selectedYears = next.length === primaryOptions.length ? [] : next;
             } else {
-              mod.selectedYears = mod.selectedYears.filter(y => y !== yr);
+              mod.selectedYears = mod.selectedYears.filter(y => y !== optVal);
             }
             mod.currentPage = 1;
             syncFilterOptions();
@@ -972,8 +1249,73 @@
         });
       }
 
-      // Jenis Transaksi
-      document.getElementById('filter-jenis').value = mod.selectedJenis;
+      // Secondary Dimension 1 Select (Jenis Transaksi vs Armoring / Sub-kategori Kits)
+      const jenisSelect = document.getElementById('filter-jenis');
+      const coreSelect = document.getElementById('filter-core');
+      const statusSelect = document.getElementById('filter-status');
+      const partNumSelect = document.getElementById('filter-partnum');
+
+      if (isInventory) {
+        const dim1Options = cat2Col
+          ? Array.from(new Set(mod.data.map(r => r[cat2Col]).filter(Boolean))).sort()
+          : [];
+        jenisSelect.innerHTML = `<option value="ALL">Semua ${isStock ? 'Armoring' : (cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe')}</option>`;
+        dim1Options.forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a;
+          opt.textContent = a;
+          jenisSelect.appendChild(opt);
+        });
+        jenisSelect.value = dim1Options.includes(mod.selectedJenis) ? mod.selectedJenis : 'ALL';
+
+        if (isKitsStock) {
+          const activePartCol = partCol || cat3Col;
+          const partOptions = activePartCol
+            ? Array.from(new Set(mod.data.map(r => r[activePartCol]).filter(Boolean))).sort()
+            : [];
+          partNumSelect.innerHTML = '<option value="ALL">Semua Part Number</option>';
+          partOptions.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = p;
+            partNumSelect.appendChild(opt);
+          });
+          partNumSelect.value = partOptions.includes(mod.selectedPartNum) ? mod.selectedPartNum : 'ALL';
+        }
+
+        if (isStock) {
+          const coreOptions = cat3Col
+            ? Array.from(new Set(mod.data.map(r => r[cat3Col]).filter(Boolean))).sort()
+            : [];
+          coreSelect.innerHTML = '<option value="ALL">Semua Core Type</option>';
+          coreOptions.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            coreSelect.appendChild(opt);
+          });
+          coreSelect.value = coreOptions.includes(mod.selectedCore) ? mod.selectedCore : 'ALL';
+
+          const statusOptions = statusCol
+            ? Array.from(new Set(mod.data.map(r => r[statusCol]).filter(Boolean))).sort()
+            : [];
+          statusSelect.innerHTML = '<option value="ALL">Semua Status</option>';
+          statusOptions.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = s;
+            statusSelect.appendChild(opt);
+          });
+          statusSelect.value = statusOptions.includes(mod.selectedStatus) ? mod.selectedStatus : 'ALL';
+        }
+      } else {
+        jenisSelect.innerHTML = `
+          <option value="ALL">Semua Jenis</option>
+          <option value="inbound">Inbound (Masuk)</option>
+          <option value="outbound">Outbound (Keluar)</option>
+        `;
+        jenisSelect.value = mod.selectedJenis;
+      }
 
       // Depo Select
       const depos = depoCol
@@ -1010,8 +1352,9 @@
     }
 
     function selectAllYears() {
-      modules[activeModule].selectedYears = [];
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.selectedYears = [];
+      mod.currentPage = 1;
       syncFilterOptions();
       renderAll();
     }
@@ -1026,11 +1369,24 @@
 
     function getFilteredData() {
       const mod = modules[activeModule];
-      const { dateCol, jenisCol, depoCol, mfgCol } = mod.schema;
+      const { dateCol, jenisCol, depoCol, mfgCol, cat1Col, cat2Col, cat3Col, partCol, statusCol } = mod.schema;
       return mod.data.filter(row => {
-        const rowYear = extractYear(row[dateCol]);
-        if (mod.selectedYears.length > 0 && !mod.selectedYears.includes(rowYear)) return false;
-        if (mod.selectedJenis !== 'ALL' && jenisCol && String(row[jenisCol]).toLowerCase() !== mod.selectedJenis) return false;
+        if (mod.mode === 'inventory') {
+          if (mod.selectedYears.length > 0 && !mod.selectedYears.includes(row[cat1Col])) return false;
+          if (mod.selectedJenis !== 'ALL' && cat2Col && row[cat2Col] !== mod.selectedJenis) return false;
+          if (activeModule === 'stock') {
+            if (mod.selectedCore !== 'ALL' && cat3Col && row[cat3Col] !== mod.selectedCore) return false;
+            if (mod.selectedStatus !== 'ALL' && statusCol && row[statusCol] !== mod.selectedStatus) return false;
+          }
+          if (activeModule === 'kits_stock') {
+            const activePartCol = partCol || cat3Col;
+            if (mod.selectedPartNum !== 'ALL' && activePartCol && row[activePartCol] !== mod.selectedPartNum) return false;
+          }
+        } else {
+          const rowYear = extractYear(row[dateCol]);
+          if (mod.selectedYears.length > 0 && !mod.selectedYears.includes(rowYear)) return false;
+          if (mod.selectedJenis !== 'ALL' && jenisCol && String(row[jenisCol]).toLowerCase() !== mod.selectedJenis) return false;
+        }
         if (mod.selectedDepo !== 'ALL' && depoCol && row[depoCol] !== mod.selectedDepo) return false;
         if (mod.selectedMfg !== 'ALL' && mfgCol && row[mfgCol] !== mod.selectedMfg) return false;
         return true;
@@ -1038,11 +1394,10 @@
     }
 
     // =========================================================================
-    // 6. RENDER DASHBOARD ANALITIK & CHARTS
+    // 5. RENDER DASHBOARD ANALITIK & CHARTS (TRANSACTION & INVENTORY MODES)
     // =========================================================================
     function renderDashboard(filteredData) {
       const mod = modules[activeModule];
-      const isCable = activeModule === 'cable';
       const loadingEl = document.getElementById('dashboard-loading');
       const emptyEl = document.getElementById('dashboard-empty');
       const contentEl = document.getElementById('dashboard-content');
@@ -1065,17 +1420,351 @@
       emptyEl.classList.add('hidden');
       contentEl.classList.remove('hidden');
 
-      const { dateCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col } = mod.schema;
+      const { dateCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, partCol } = mod.schema;
 
-      // Update label judul KPI & grafik sesuai modul
+      // =======================================================================
+      // MODE INVENTARIS: STOK KABEL (v_list_cable.csv - abaikan label_id & system)
+      // =======================================================================
+      if (activeModule === 'stock') {
+        let totalStockM = 0;
+        const mfgMap = {};
+        const cableMap = {};
+        const armMap = {};
+        const coreMap = {};
+        const depoMap = {};
+
+        filteredData.forEach(row => {
+          const lenM = Number(row[qtyCol]) || 0;
+          const lenKm = lenM / 1000;
+          totalStockM += lenM;
+
+          const mfg = (mfgCol && row[mfgCol]) ? String(row[mfgCol]) : 'Lainnya';
+          mfgMap[mfg] = (mfgMap[mfg] || 0) + lenKm;
+
+          const c1 = (cat1Col && row[cat1Col]) ? String(row[cat1Col]) : 'Lainnya';
+          cableMap[c1] = (cableMap[c1] || 0) + lenKm;
+
+          const c2 = (cat2Col && row[cat2Col]) ? String(row[cat2Col]) : 'Lainnya';
+          armMap[c2] = (armMap[c2] || 0) + lenKm;
+
+          const c3 = (cat3Col && row[cat3Col]) ? String(row[cat3Col]) : 'Lainnya';
+          coreMap[c3] = (coreMap[c3] || 0) + lenKm;
+
+          const depo = (depoCol && row[depoCol]) ? String(row[depoCol]) : 'Depo Utama';
+          if (!depoMap[depo]) depoMap[depo] = { name: depo, totalM: 0, count: 0 };
+          depoMap[depo].totalM += lenM;
+          depoMap[depo].count++;
+        });
+
+        const uniqueTypes = Object.keys(cableMap).length;
+        const uniqueMfgs = Object.keys(mfgMap).length;
+        const avgLengthM = filteredData.length > 0 ? totalStockM / filteredData.length : 0;
+
+        // Period Banner diubah menjadi Ringkasan Inventaris
+        document.getElementById('period-icon').className = 'fa-solid fa-warehouse text-teal-600 text-sm';
+        document.getElementById('period-label').textContent = 'Status Inventaris Stok Kabel:';
+        document.getElementById('period-badges').innerHTML = `
+          <div class="bg-teal-50/70 px-3 py-1.5 rounded-lg border border-teal-200/80 text-teal-900">
+            <span>Variasi Tipe Kabel: </span><strong>${uniqueTypes} jenis</strong>
+          </div>
+          <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+            <span>Total Pabrikan: </span><strong class="text-slate-800">${uniqueMfgs} manufacturer</strong>
+          </div>
+        `;
+
+        // KPI Cards
+        document.getElementById('kpi-inbound-title').textContent = 'Total Panjang Stok';
+        document.getElementById('kpi-inbound-val').innerHTML = `${formatNum(totalStockM, 0)} <span class="text-sm font-medium text-slate-500">m</span>`;
+        document.getElementById('kpi-inbound-sub').textContent = `${formatNum(totalStockM / 1000, 2)} km tersedia di depo`;
+        document.getElementById('kpi-inbound-icon').className = 'fa-solid fa-ruler-combined text-base';
+
+        document.getElementById('kpi-outbound-title').textContent = 'Total Gulungan / Segmen';
+        document.getElementById('kpi-outbound-val').innerHTML = `${formatNum(filteredData.length)} <span class="text-sm font-medium text-slate-500">segmen</span>`;
+        document.getElementById('kpi-outbound-sub').textContent = `Rata-rata: ${formatNum(avgLengthM, 0)} m/segmen`;
+        document.getElementById('kpi-outbound-icon').className = 'fa-solid fa-drum-steelpan text-base';
+
+        document.getElementById('kpi-net-title').textContent = 'Variasi Tipe & Core';
+        document.getElementById('kpi-net-val').innerHTML = `${uniqueTypes} <span class="text-sm font-medium text-slate-500">tipe</span>`;
+        document.getElementById('kpi-net-sub').textContent = `${Object.keys(coreMap).length} variasi core type`;
+        document.getElementById('kpi-net-sub').className = 'text-xs font-semibold mt-1 text-teal-600';
+        document.getElementById('kpi-net-icon').className = 'fa-solid fa-circle-nodes text-base';
+
+        document.getElementById('kpi-tx-title').textContent = 'Lokasi Penyimpanan';
+        document.getElementById('kpi-total-tx').textContent = `${Object.keys(depoMap).length} Depo`;
+        document.getElementById('kpi-avg-sub').textContent = `Analitik bersih tanpa label_id & system`;
+
+        // Chart Titles
+        document.getElementById('chart-trend-title').textContent = 'Distribusi Stok per Cable Type';
+        document.getElementById('chart-trend-sub').textContent = 'Total panjang stok kabel tersedia (km)';
+        const badgeEl = document.getElementById('badge-trend-year');
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg border bg-teal-50 text-teal-700 border-teal-200';
+        badgeEl.textContent = mod.selectedYears.length === 0 ? 'Semua Tipe' : `${mod.selectedYears.length} Tipe Dipilih`;
+
+        document.getElementById('chart-mfg-title').textContent = 'Stok Kabel per Manufacturer';
+        document.getElementById('chart-mfg-sub').textContent = 'Total panjang stok (km) per pabrikan';
+
+        document.getElementById('chart-cat1-title').textContent = 'Proporsi Cable Type';
+        document.getElementById('chart-cat1-sub').textContent = 'Persentase volume stok kabel berdasarkan tipe';
+
+        document.getElementById('chart-cat2-title').textContent = 'Distribusi Stok per Armoring';
+        document.getElementById('chart-cat2-sub').textContent = 'Total panjang stok (km) per jenis pelindung';
+
+        document.getElementById('chart-cat3-title').textContent = 'Distribusi Stok per Core Type';
+        document.getElementById('chart-cat3-sub').textContent = 'Total panjang stok (km) per jenis core serat optik';
+
+        const cableSorted = Object.entries(cableMap).sort((a, b) => b[1] - a[1]);
+        const mfgSorted = Object.entries(mfgMap).sort((a, b) => b[1] - a[1]);
+        const armSorted = Object.entries(armMap).sort((a, b) => b[1] - a[1]);
+        const coreSorted = Object.entries(coreMap).sort((a, b) => b[1] - a[1]);
+
+        renderInventoryCharts({
+          primaryList: cableSorted,
+          mfgList: mfgSorted,
+          cat1List: cableSorted,
+          cat2List: armSorted,
+          cat3List: coreSorted,
+          unitLabel: 'km',
+          decimals: 2,
+          primaryColor: '#0d9488',
+          secondaryColor: '#0284c7'
+        });
+
+        // Depo Summary untuk Stok
+        document.getElementById('depo-section-title').textContent = 'Sebaran Stok Kabel per Lokasi Depo';
+        document.getElementById('depo-section-sub').textContent = 'Proporsi kapasitas dan total panjang kabel tersimpan di masing-masing depo';
+
+        const depoGrid = document.getElementById('depo-summary-grid');
+        depoGrid.innerHTML = '';
+        Object.values(depoMap).forEach(depo => {
+          const pct = totalStockM > 0 ? Math.round((depo.totalM / totalStockM) * 100) : 0;
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="p-2 rounded-xl bg-teal-50 text-teal-600 border border-teal-100">
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm">${depo.name}</h4>
+                  <p class="text-xs text-slate-500">${formatNum(depo.count)} segmen kabel</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block">Total Panjang Stok</span>
+                <span class="font-bold text-slate-800 text-sm">${formatNum(depo.totalM / 1000, 2)} km</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-medium">
+                <span class="text-teal-700">${formatNum(depo.totalM, 0)} meter</span>
+                <span class="text-slate-600">${pct}% dari total stok</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="bg-teal-500 h-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+          depoGrid.appendChild(card);
+        });
+
+        return;
+      }
+
+      // =======================================================================
+      // MODE INVENTARIS: STOK KIT (v_list_kits.csv)
+      // =======================================================================
+      if (activeModule === 'kits_stock') {
+        let totalKitQty = 0;
+        const mfgMap = {};
+        const cat1Map = {};
+        const cat2Map = {};
+        const cat3Map = {};
+        const depoMap = {};
+        const activePartCol = partCol || cat3Col;
+
+        filteredData.forEach(row => {
+          const qty = qtyCol ? (Number(row[qtyCol]) || 0) : 1;
+          totalKitQty += qty;
+
+          const mfg = (mfgCol && row[mfgCol]) ? String(row[mfgCol]) : 'Lainnya';
+          mfgMap[mfg] = (mfgMap[mfg] || 0) + qty;
+
+          const c1 = (cat1Col && row[cat1Col]) ? String(row[cat1Col]) : 'Lainnya';
+          cat1Map[c1] = (cat1Map[c1] || 0) + qty;
+
+          const c2 = (cat2Col && row[cat2Col]) ? String(row[cat2Col]) : 'Lainnya';
+          cat2Map[c2] = (cat2Map[c2] || 0) + qty;
+
+          const c3 = (activePartCol && row[activePartCol]) ? String(row[activePartCol]) : 'Tanpa Part Number';
+          cat3Map[c3] = (cat3Map[c3] || 0) + qty;
+
+          const depo = (depoCol && row[depoCol]) ? String(row[depoCol]) : 'Depo Utama';
+          if (!depoMap[depo]) depoMap[depo] = { name: depo, totalQty: 0, count: 0 };
+          depoMap[depo].totalQty += qty;
+          depoMap[depo].count++;
+        });
+
+        const uniqueCats = Object.keys(cat1Map).length;
+        const uniqueItems = Object.keys(cat3Map).length;
+        const uniqueMfgs = Object.keys(mfgMap).length;
+        const avgQty = filteredData.length > 0 ? totalKitQty / filteredData.length : 0;
+
+        // Period Banner diubah menjadi Ringkasan Inventaris Kits
+        document.getElementById('period-icon').className = 'fa-solid fa-boxes-stacked text-emerald-600 text-sm';
+        document.getElementById('period-label').textContent = 'Status Inventaris Stok Kits:';
+        document.getElementById('period-badges').innerHTML = `
+          <div class="bg-emerald-50/70 px-3 py-1.5 rounded-lg border border-emerald-200/80 text-emerald-900">
+            <span>Variasi Kategori/Tipe: </span><strong>${uniqueCats} kategori</strong>
+          </div>
+          <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+            <span>Total Pabrikan: </span><strong class="text-slate-800">${uniqueMfgs} manufacturer</strong>
+          </div>
+        `;
+
+        // KPI Cards
+        document.getElementById('kpi-inbound-title').textContent = 'Total Stok Kits';
+        document.getElementById('kpi-inbound-val').innerHTML = `${formatNum(totalKitQty, 0)} <span class="text-sm font-medium text-slate-500">unit</span>`;
+        document.getElementById('kpi-inbound-sub').textContent = `${formatNum(filteredData.length)} baris inventaris`;
+        document.getElementById('kpi-inbound-icon').className = 'fa-solid fa-boxes-stacked text-base';
+
+        document.getElementById('kpi-outbound-title').textContent = 'Total Part Number';
+        document.getElementById('kpi-outbound-val').innerHTML = `${formatNum(uniqueItems, 0)} <span class="text-sm font-medium text-slate-500">part</span>`;
+        document.getElementById('kpi-outbound-sub').textContent = `Rata-rata: ${formatNum(avgQty, 1)} unit/baris`;
+        document.getElementById('kpi-outbound-icon').className = 'fa-solid fa-barcode text-base';
+
+        document.getElementById('kpi-net-title').textContent = 'Variasi Kategori';
+        document.getElementById('kpi-net-val').innerHTML = `${uniqueCats} <span class="text-sm font-medium text-slate-500">jenis</span>`;
+        document.getElementById('kpi-net-sub').textContent = `${Object.keys(cat2Map).length} variasi sub-klasifikasi`;
+        document.getElementById('kpi-net-sub').className = 'text-xs font-semibold mt-1 text-emerald-600';
+        document.getElementById('kpi-net-icon').className = 'fa-solid fa-tags text-base';
+
+        document.getElementById('kpi-tx-title').textContent = 'Lokasi Penyimpanan';
+        document.getElementById('kpi-total-tx').textContent = `${Object.keys(depoMap).length} Depo`;
+        document.getElementById('kpi-avg-sub').textContent = `Data stok kits & jointing aktif`;
+
+        // Chart Titles
+        const cat1Label = cat1Col ? formatHeaderLabel(cat1Col) : 'Kategori Kits';
+        const cat2Label = cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe / Satuan Kits';
+        const cat3Label = activePartCol ? formatHeaderLabel(activePartCol) : 'Part Number';
+
+        document.getElementById('chart-trend-title').textContent = `Distribusi Stok per ${cat1Label}`;
+        document.getElementById('chart-trend-sub').textContent = 'Total kuantitas stok kits tersedia (unit/set)';
+        const badgeEl = document.getElementById('badge-trend-year');
+        badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200';
+        badgeEl.textContent = mod.selectedYears.length === 0 ? 'Semua Kategori' : `${mod.selectedYears.length} Dipilih`;
+
+        document.getElementById('chart-mfg-title').textContent = 'Stok Kits per Manufacturer';
+        document.getElementById('chart-mfg-sub').textContent = 'Total kuantitas stok kits (unit) per pabrikan';
+
+        document.getElementById('chart-cat1-title').textContent = `Proporsi ${cat1Label}`;
+        document.getElementById('chart-cat1-sub').textContent = 'Persentase sebaran kuantitas stok kits';
+
+        document.getElementById('chart-cat2-title').textContent = `Distribusi ${cat2Label}`;
+        document.getElementById('chart-cat2-sub').textContent = 'Total kuantitas stok berdasarkan klasifikasi sekunder';
+
+        document.getElementById('chart-cat3-title').textContent = `Top 15 Stok ${cat3Label}`;
+        document.getElementById('chart-cat3-sub').textContent = 'Kuantitas stok tertinggi berdasarkan Part Number';
+
+        const cat1Sorted = Object.entries(cat1Map).sort((a, b) => b[1] - a[1]).slice(0, 12);
+        const mfgSorted = Object.entries(mfgMap).sort((a, b) => b[1] - a[1]);
+        const cat2Sorted = Object.entries(cat2Map).sort((a, b) => b[1] - a[1]).slice(0, 12);
+        const cat3Sorted = Object.entries(cat3Map).sort((a, b) => b[1] - a[1]).slice(0, 15);
+
+        renderInventoryCharts({
+          primaryList: cat1Sorted,
+          mfgList: mfgSorted,
+          cat1List: cat1Sorted.slice(0, 10),
+          cat2List: cat2Sorted,
+          cat3List: cat3Sorted,
+          unitLabel: 'unit',
+          decimals: 0,
+          primaryColor: '#10b981',
+          secondaryColor: '#4f46e5'
+        });
+
+        // Depo Summary untuk Stok Kits
+        document.getElementById('depo-section-title').textContent = 'Sebaran Stok Kits per Lokasi Depo';
+        document.getElementById('depo-section-sub').textContent = 'Proporsi kapasitas dan jumlah stok kits tersimpan di masing-masing depo';
+
+        const depoGrid = document.getElementById('depo-summary-grid');
+        depoGrid.innerHTML = '';
+        Object.values(depoMap).forEach(depo => {
+          const pct = totalKitQty > 0 ? Math.round((depo.totalQty / totalKitQty) * 100) : 0;
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm">${depo.name}</h4>
+                  <p class="text-xs text-slate-500">${formatNum(depo.count)} baris item kits</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block">Total Stok Kits</span>
+                <span class="font-bold text-slate-800 text-sm">${formatNum(depo.totalQty, 0)} unit</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-medium">
+                <span class="text-emerald-700">${formatNum(depo.totalQty, 0)} unit/set</span>
+                <span class="text-slate-600">${pct}% dari total stok</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+          depoGrid.appendChild(card);
+        });
+
+        return;
+      }
+
+      // =======================================================================
+      // MODE TRANSAKSI (KABEL & KITS)
+      // =======================================================================
+      const isCable = activeModule === 'cable';
+      const unitMain = isCable ? 'm' : 'unit';
+      const unitChart = isCable ? 'km' : 'unit';
+      const scaleDivisor = isCable ? 1000 : 1;
+      const decimals = isCable ? 2 : 0;
+
+      // Update Period Banner & Judul Grafik sesuai modul
+      document.getElementById('period-icon').className = `fa-regular fa-calendar-check ${isCable ? 'text-sky-600' : 'text-indigo-600'} text-sm`;
+      document.getElementById('period-label').textContent = 'Periode Data Terfilter:';
+      document.getElementById('period-badges').innerHTML = `
+        <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+          <span class="text-slate-500">Tanggal Awal Transaksi: </span>
+          <strong id="info-min-date" class="text-slate-800">-</strong>
+        </div>
+        <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+          <span class="text-slate-500">Tanggal Akhir Transaksi: </span>
+          <strong id="info-max-date" class="text-slate-800">-</strong>
+        </div>
+      `;
+
+      document.getElementById('kpi-inbound-title').textContent = isCable ? 'Total Inbound' : 'Total Inbound Kits';
+      document.getElementById('kpi-outbound-title').textContent = isCable ? 'Total Outbound' : 'Total Outbound Kits';
+      document.getElementById('kpi-net-title').textContent = 'Net Flow (Selisih)';
+      document.getElementById('kpi-tx-title').textContent = 'Total Transaksi';
+      document.getElementById('kpi-inbound-icon').className = 'fa-solid fa-arrow-down-left text-base';
+      document.getElementById('kpi-outbound-icon').className = 'fa-solid fa-arrow-up-right text-base';
+      document.getElementById('kpi-net-icon').className = 'fa-solid fa-scale-balanced text-base';
+
+      const badgeEl = document.getElementById('badge-trend-year');
+      badgeEl.className = isCable
+        ? 'text-xs font-semibold px-2.5 py-1 rounded-lg border bg-sky-50 text-sky-700 border-sky-200'
+        : 'text-xs font-semibold px-2.5 py-1 rounded-lg border bg-indigo-50 text-indigo-700 border-indigo-200';
+
       if (isCable) {
-        document.getElementById('kpi-inbound-title').textContent = 'Total Inbound';
-        document.getElementById('kpi-outbound-title').textContent = 'Total Outbound';
-        document.getElementById('kpi-inbound-icon').className = 'fa-solid fa-arrow-down-left-and-arrow-up-right-to-center text-base';
-        document.getElementById('kpi-outbound-icon').className = 'fa-solid fa-arrow-up-right-from-square text-base';
-        document.getElementById('kpi-net-icon-box').className = 'p-3 bg-sky-50 text-sky-600 rounded-xl border border-sky-100';
-
+        document.getElementById('chart-trend-title').textContent = 'Tren Volume Inbound vs Outbound';
         document.getElementById('chart-trend-sub').textContent = 'Panjang kabel (km) berdasarkan waktu transaksi';
+        document.getElementById('chart-mfg-title').textContent = 'Volume per Manufacturer';
         document.getElementById('chart-mfg-sub').textContent = 'Perbandingan panjang (km) Inbound & Outbound per pabrikan';
         document.getElementById('chart-cat1-title').textContent = 'Proporsi Cable Type';
         document.getElementById('chart-cat1-sub').textContent = 'Total panjang kabel (km) per tipe kabel';
@@ -1083,27 +1772,25 @@
         document.getElementById('chart-cat2-sub').textContent = 'Perbandingan Inbound & Outbound (km)';
         document.getElementById('chart-cat3-title').textContent = 'Distribusi Core Type';
         document.getElementById('chart-cat3-sub').textContent = 'Perbandingan Inbound & Outbound (km) per jenis core serat optik';
-        document.getElementById('depo-section-sub').textContent = 'Proporsi volume kabel masuk dan keluar di masing-masing depo';
       } else {
-        document.getElementById('kpi-inbound-title').textContent = 'Total Inbound Kits';
-        document.getElementById('kpi-outbound-title').textContent = 'Total Outbound Kits';
-        document.getElementById('kpi-inbound-icon').className = 'fa-solid fa-boxes-packing text-base';
-        document.getElementById('kpi-outbound-icon').className = 'fa-solid fa-dolly text-base';
-        document.getElementById('kpi-net-icon-box').className = 'p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100';
-
+        document.getElementById('chart-trend-title').textContent = 'Tren Kuantitas Inbound vs Outbound';
         document.getElementById('chart-trend-sub').textContent = 'Jumlah unit/set kits berdasarkan waktu transaksi';
+        document.getElementById('chart-mfg-title').textContent = 'Kuantitas per Manufacturer';
         document.getElementById('chart-mfg-sub').textContent = 'Perbandingan unit Inbound & Outbound per pabrikan';
-        document.getElementById('chart-cat1-title').textContent = cat1Col ? `Proporsi ${formatHeaderLabel(cat1Col)}` : 'Proporsi Kategori Kits';
+        document.getElementById('chart-cat1-title').textContent = `Proporsi ${cat1Col ? formatHeaderLabel(cat1Col) : 'Kategori Kits'}`;
         document.getElementById('chart-cat1-sub').textContent = 'Distribusi total kuantitas berdasarkan klasifikasi utama';
-        document.getElementById('chart-cat2-title').textContent = cat2Col ? `Distribusi ${formatHeaderLabel(cat2Col)}` : 'Distribusi Tipe Kits';
+        document.getElementById('chart-cat2-title').textContent = `Distribusi ${cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe / Satuan Kits'}`;
         document.getElementById('chart-cat2-sub').textContent = 'Perbandingan Inbound & Outbound (unit/set)';
-        document.getElementById('chart-cat3-title').textContent = cat3Col ? `Distribusi Top ${formatHeaderLabel(cat3Col)}` : 'Distribusi Top Item Kits';
+        document.getElementById('chart-cat3-title').textContent = `Distribusi Top ${cat3Col ? formatHeaderLabel(cat3Col) : 'Item / Nama Kits'}`;
         document.getElementById('chart-cat3-sub').textContent = 'Perbandingan kuantitas Inbound & Outbound per item/part kits (Top 15)';
-        document.getElementById('depo-section-sub').textContent = 'Proporsi kuantitas kits masuk dan keluar di masing-masing depo';
       }
 
-      let inboundVal = 0, outboundVal = 0;
+      document.getElementById('depo-section-title').textContent = 'Ringkasan Aktivitas per Lokasi Depo';
+      document.getElementById('depo-section-sub').textContent = 'Proporsi volume masuk dan keluar di masing-masing depo';
+
+      let inboundRaw = 0, outboundRaw = 0;
       let inboundCount = 0, outboundCount = 0;
+
       const trendMap = {};
       const mfgMap = {};
       const cat1Map = {};
@@ -1112,16 +1799,16 @@
       const depoMap = {};
 
       filteredData.forEach(row => {
-        const rawQty = qtyCol ? (Number(row[qtyCol]) || 0) : 1;
-        const chartVal = isCable ? (rawQty / 1000) : rawQty; // km untuk kabel, unit untuk kits
+        const rawVal = qtyCol ? (Number(row[qtyCol]) || 0) : 1;
+        const scaledVal = rawVal / scaleDivisor;
         const jenisVal = jenisCol ? String(row[jenisCol] || '').toLowerCase() : 'inbound';
         const isIn = !jenisVal.includes('out');
 
         if (isIn) {
-          inboundVal += rawQty;
+          inboundRaw += rawVal;
           inboundCount++;
         } else {
-          outboundVal += rawQty;
+          outboundRaw += rawVal;
           outboundCount++;
         }
 
@@ -1140,39 +1827,39 @@
 
         const trendKey = mod.selectedYears.length === 1 ? monthPart : ym;
         if (!trendMap[trendKey]) trendMap[trendKey] = { inbound: 0, outbound: 0 };
-        if (isIn) trendMap[trendKey].inbound += chartVal;
-        else trendMap[trendKey].outbound += chartVal;
+        if (isIn) trendMap[trendKey].inbound += scaledVal;
+        else trendMap[trendKey].outbound += scaledVal;
 
         // Manufacturer
         const mfg = (mfgCol && row[mfgCol]) ? String(row[mfgCol]) : 'Lainnya';
         if (!mfgMap[mfg]) mfgMap[mfg] = { name: mfg, inbound: 0, outbound: 0, total: 0 };
-        if (isIn) mfgMap[mfg].inbound += chartVal;
-        else mfgMap[mfg].outbound += chartVal;
-        mfgMap[mfg].total += chartVal;
+        if (isIn) mfgMap[mfg].inbound += scaledVal;
+        else mfgMap[mfg].outbound += scaledVal;
+        mfgMap[mfg].total += scaledVal;
 
-        // Kategori 1 (Doughnut)
+        // Cat 1 (Doughnut)
         const c1 = (cat1Col && row[cat1Col]) ? String(row[cat1Col]) : 'Lainnya';
-        cat1Map[c1] = (cat1Map[c1] || 0) + chartVal;
+        cat1Map[c1] = (cat1Map[c1] || 0) + scaledVal;
 
-        // Kategori 2 (Grouped Bar)
+        // Cat 2 (Grouped Bar)
         const c2 = (cat2Col && row[cat2Col]) ? String(row[cat2Col]) : 'Lainnya';
         if (!cat2Map[c2]) cat2Map[c2] = { name: c2, inbound: 0, outbound: 0, total: 0 };
-        if (isIn) cat2Map[c2].inbound += chartVal;
-        else cat2Map[c2].outbound += chartVal;
-        cat2Map[c2].total += chartVal;
+        if (isIn) cat2Map[c2].inbound += scaledVal;
+        else cat2Map[c2].outbound += scaledVal;
+        cat2Map[c2].total += scaledVal;
 
-        // Kategori 3 (Horizontal Bar)
+        // Cat 3 (Full-width Horizontal Bar)
         const c3 = (cat3Col && row[cat3Col]) ? String(row[cat3Col]) : 'Lainnya';
         if (!cat3Map[c3]) cat3Map[c3] = { name: c3, inbound: 0, outbound: 0, total: 0 };
-        if (isIn) cat3Map[c3].inbound += chartVal;
-        else cat3Map[c3].outbound += chartVal;
-        cat3Map[c3].total += chartVal;
+        if (isIn) cat3Map[c3].inbound += scaledVal;
+        else cat3Map[c3].outbound += scaledVal;
+        cat3Map[c3].total += scaledVal;
 
         // Depo
         const depo = (depoCol && row[depoCol]) ? String(row[depoCol]) : 'Depo Utama';
         if (!depoMap[depo]) depoMap[depo] = { name: depo, inboundRaw: 0, outboundRaw: 0, count: 0 };
-        if (isIn) depoMap[depo].inboundRaw += rawQty;
-        else depoMap[depo].outboundRaw += rawQty;
+        if (isIn) depoMap[depo].inboundRaw += rawVal;
+        else depoMap[depo].outboundRaw += rawVal;
         depoMap[depo].count++;
       });
 
@@ -1182,55 +1869,44 @@
       document.getElementById('info-max-date').textContent = sortedDates.length > 0 ? formatDateID(sortedDates[sortedDates.length - 1]) : '-';
 
       // KPIs
-      const netVal = inboundVal - outboundVal;
+      const netRaw = inboundRaw - outboundRaw;
       const totalCount = inboundCount + outboundCount;
-      const avgVal = totalCount > 0 ? (inboundVal + outboundVal) / totalCount : 0;
-      const unitSuffix = isCable ? 'm' : 'unit';
+      const avgRaw = totalCount > 0 ? (inboundRaw + outboundRaw) / totalCount : 0;
 
-      document.getElementById('kpi-inbound-val').innerHTML = `${formatNum(inboundVal, 0)} <span class="text-sm font-medium text-slate-500">${unitSuffix}</span>`;
+      document.getElementById('kpi-inbound-val').innerHTML = `${formatNum(inboundRaw, 0)} <span class="text-sm font-medium text-slate-500">${unitMain}</span>`;
       document.getElementById('kpi-inbound-sub').textContent = isCable
-        ? `${formatNum(inboundVal / 1000, 2)} km (${inboundCount} tx)`
+        ? `${formatNum(inboundRaw / 1000, 2)} km (${inboundCount} tx)`
         : `${formatNum(inboundCount)} transaksi masuk`;
 
-      document.getElementById('kpi-outbound-val').innerHTML = `${formatNum(outboundVal, 0)} <span class="text-sm font-medium text-slate-500">${unitSuffix}</span>`;
+      document.getElementById('kpi-outbound-val').innerHTML = `${formatNum(outboundRaw, 0)} <span class="text-sm font-medium text-slate-500">${unitMain}</span>`;
       document.getElementById('kpi-outbound-sub').textContent = isCable
-        ? `${formatNum(outboundVal / 1000, 2)} km (${outboundCount} tx)`
+        ? `${formatNum(outboundRaw / 1000, 2)} km (${outboundCount} tx)`
         : `${formatNum(outboundCount)} transaksi keluar`;
 
-      document.getElementById('kpi-net-val').innerHTML = `${netVal > 0 ? '+' : ''}${formatNum(netVal, 0)} <span class="text-sm font-medium text-slate-500">${unitSuffix}</span>`;
+      document.getElementById('kpi-net-val').innerHTML = `${netRaw > 0 ? '+' : ''}${formatNum(netRaw, 0)} <span class="text-sm font-medium text-slate-500">${unitMain}</span>`;
       const netSubEl = document.getElementById('kpi-net-sub');
-      if (isCable) {
-        netSubEl.textContent = `${netVal > 0 ? '+' : ''}${formatNum(netVal / 1000, 2)} km`;
-        netSubEl.className = `text-xs font-semibold mt-1 ${netVal >= 0 ? 'text-sky-600' : 'text-rose-600'}`;
-      } else {
-        netSubEl.textContent = netVal >= 0 ? 'Surplus stok depo' : 'Defisit / keluar lebih besar';
-        netSubEl.className = `text-xs font-semibold mt-1 ${netVal >= 0 ? 'text-indigo-600' : 'text-rose-600'}`;
-      }
+      netSubEl.textContent = isCable
+        ? `${netRaw > 0 ? '+' : ''}${formatNum(netRaw / 1000, 2)} km`
+        : (netRaw >= 0 ? 'Surplus stok depo' : 'Defisit / keluar lebih besar');
+      netSubEl.className = `text-xs font-semibold mt-1 ${netRaw >= 0 ? (isCable ? 'text-sky-600' : 'text-indigo-600') : 'text-rose-600'}`;
 
       document.getElementById('kpi-total-tx').textContent = formatNum(totalCount);
-      document.getElementById('kpi-avg-sub').textContent = isCable
-        ? `Rata-rata: ${formatNum(avgVal, 0)} m/tx`
-        : `Rata-rata: ${formatNum(avgVal, 1)} unit/tx`;
+      document.getElementById('kpi-avg-sub').textContent = `Rata-rata: ${formatNum(avgRaw, isCable ? 0 : 1)} ${unitMain}/tx`;
 
       // Badge Trend
       const sortedSelYears = [...mod.selectedYears].sort();
-      const badgeEl = document.getElementById('badge-trend-year');
-      badgeEl.className = `text-xs font-semibold px-2.5 py-1 rounded-lg border ${
-        isCable ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-      }`;
-      badgeEl.textContent =
-        sortedSelYears.length === 0
-          ? 'Semua Tahun'
-          : sortedSelYears.length === 1
-            ? `Tahun ${sortedSelYears[0]}`
-            : `Tahun ${sortedSelYears.join(', ')}`;
+      badgeEl.textContent = sortedSelYears.length === 0
+        ? 'Semua Tahun'
+        : sortedSelYears.length === 1
+          ? `Tahun ${sortedSelYears[0]}`
+          : `Tahun ${sortedSelYears.join(', ')}`;
 
-      // Data Grafik
+      // Susun Data Chart
       let trendLabels = [], trendIn = [], trendOut = [];
       if (mod.selectedYears.length === 1) {
         trendLabels = MONTH_NAMES;
-        trendIn = MONTH_NAMES.map((_, i) => Number((trendMap[String(i + 1).padStart(2, '0')]?.inbound || 0).toFixed(2)));
-        trendOut = MONTH_NAMES.map((_, i) => Number((trendMap[String(i + 1).padStart(2, '0')]?.outbound || 0).toFixed(2)));
+        trendIn = MONTH_NAMES.map((_, i) => Number((trendMap[String(i + 1).padStart(2, '0')]?.inbound || 0).toFixed(decimals)));
+        trendOut = MONTH_NAMES.map((_, i) => Number((trendMap[String(i + 1).padStart(2, '0')]?.outbound || 0).toFixed(decimals)));
       } else {
         const sortedYM = Object.keys(trendMap).sort();
         trendLabels = sortedYM.map(ym => {
@@ -1238,16 +1914,16 @@
           const mIdx = parts.length === 2 ? parseInt(parts[1], 10) - 1 : 0;
           return parts.length === 2 && MONTH_NAMES[mIdx] ? `${MONTH_NAMES[mIdx]} '${parts[0].slice(2)}` : ym;
         });
-        trendIn = sortedYM.map(ym => Number(trendMap[ym].inbound.toFixed(2)));
-        trendOut = sortedYM.map(ym => Number(trendMap[ym].outbound.toFixed(2)));
+        trendIn = sortedYM.map(ym => Number(trendMap[ym].inbound.toFixed(decimals)));
+        trendOut = sortedYM.map(ym => Number(trendMap[ym].outbound.toFixed(decimals)));
       }
 
       const mfgList = Object.values(mfgMap).sort((a, b) => b.total - a.total);
       const cat1List = Object.entries(cat1Map).sort((a, b) => b[1] - a[1]).slice(0, 10);
       const cat2List = Object.values(cat2Map).sort((a, b) => b.total - a.total).slice(0, 12);
-      const cat3List = Object.values(cat3Map).sort((a, b) => b.total - a.total).slice(0, isCable ? 25 : 15);
+      const cat3List = Object.values(cat3Map).sort((a, b) => b.total - a.total).slice(0, 15);
 
-      updateCharts({ isCable, trendLabels, trendIn, trendOut, mfgList, cat1List, cat2List, cat3List });
+      updateCharts({ trendLabels, trendIn, trendOut, mfgList, cat1List, cat2List, cat3List, unitChart, decimals, isCable });
 
       // Depo Summary
       const depoGrid = document.getElementById('depo-summary-grid');
@@ -1256,13 +1932,15 @@
         const total = depo.inboundRaw + depo.outboundRaw;
         const inPct = total > 0 ? Math.round((depo.inboundRaw / total) * 100) : 0;
         const outPct = total > 0 ? 100 - inPct : 0;
+        const totalDisplay = isCable ? `${formatNum(total / 1000, 2)} km` : `${formatNum(total, 0)} unit`;
+        const iconStyle = isCable ? 'bg-sky-50 text-sky-600 border-sky-100' : 'bg-indigo-50 text-indigo-600 border-indigo-100';
 
         const card = document.createElement('div');
         card.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3';
         card.innerHTML = `
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="p-2 rounded-xl ${isCable ? 'bg-sky-50 text-sky-600 border-sky-100' : 'bg-indigo-50 text-indigo-600 border-indigo-100'} border">
+              <div class="p-2 rounded-xl ${iconStyle} border">
                 <i class="fa-solid fa-location-dot"></i>
               </div>
               <div>
@@ -1271,16 +1949,14 @@
               </div>
             </div>
             <div class="text-right">
-              <span class="text-[11px] text-slate-400 block">${isCable ? 'Total Volume' : 'Total Kuantitas'}</span>
-              <span class="font-bold text-slate-800 text-sm">${
-                isCable ? `${formatNum(total / 1000, 2)} km` : `${formatNum(total, 0)} unit`
-              }</span>
+              <span class="text-[11px] text-slate-400 block">Total Volume</span>
+              <span class="font-bold text-slate-800 text-sm">${totalDisplay}</span>
             </div>
           </div>
           <div class="space-y-1">
             <div class="flex justify-between text-xs font-medium">
-              <span class="text-emerald-600">Inbound: ${formatNum(depo.inboundRaw, 0)} ${unitSuffix} (${inPct}%)</span>
-              <span class="text-amber-600">Outbound: ${formatNum(depo.outboundRaw, 0)} ${unitSuffix} (${outPct}%)</span>
+              <span class="text-emerald-600">Inbound: ${formatNum(depo.inboundRaw, 0)} ${unitMain} (${inPct}%)</span>
+              <span class="text-amber-600">Outbound: ${formatNum(depo.outboundRaw, 0)} ${unitMain} (${outPct}%)</span>
             </div>
             <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden flex">
               <div class="bg-emerald-500 h-full" style="width: ${inPct}%"></div>
@@ -1292,14 +1968,144 @@
       });
     }
 
-    function updateCharts({ isCable, trendLabels, trendIn, trendOut, mfgList, cat1List, cat2List, cat3List }) {
+    function renderInventoryCharts({ primaryList, mfgList, cat1List, cat2List, cat3List, unitLabel = 'km', decimals = 2, primaryColor = '#0d9488', secondaryColor = '#0284c7' }) {
       Chart.defaults.font.family = "'Inter', sans-serif";
       Chart.defaults.color = '#64748b';
 
-      const chartUnit = isCable ? 'km' : 'unit';
-      const dec = isCable ? 2 : 0;
+      if (chartInstances.trend) chartInstances.trend.destroy();
+      chartInstances.trend = new Chart(document.getElementById('chartTrend'), {
+        type: 'bar',
+        data: {
+          labels: primaryList.map(d => d[0]),
+          datasets: [{
+            label: `Stok Tersedia (${unitLabel})`,
+            data: primaryList.map(d => Number(d[1].toFixed(decimals))),
+            backgroundColor: primaryColor,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => `Stok: ${formatNum(ctx.parsed.y, decimals)} ${unitLabel}` } }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
 
-      // 1. Trend Area/Line Chart
+      if (chartInstances.mfg) chartInstances.mfg.destroy();
+      chartInstances.mfg = new Chart(document.getElementById('chartManufacturer'), {
+        type: 'bar',
+        data: {
+          labels: mfgList.map(d => d[0]),
+          datasets: [{
+            label: `Stok (${unitLabel})`,
+            data: mfgList.map(d => Number(d[1].toFixed(decimals))),
+            backgroundColor: secondaryColor,
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => `Stok: ${formatNum(ctx.parsed.x, decimals)} ${unitLabel}` } }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+            y: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+
+      if (chartInstances.cat1) chartInstances.cat1.destroy();
+      chartInstances.cat1 = new Chart(document.getElementById('chartCat1'), {
+        type: 'doughnut',
+        data: {
+          labels: cat1List.map(d => d[0]),
+          datasets: [{
+            data: cat1List.map(d => Number(d[1].toFixed(decimals))),
+            backgroundColor: CHART_COLORS,
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.label}: ${formatNum(ctx.parsed, decimals)} ${unitLabel}` } }
+          }
+        }
+      });
+
+      if (chartInstances.cat2) chartInstances.cat2.destroy();
+      chartInstances.cat2 = new Chart(document.getElementById('chartCat2'), {
+        type: 'bar',
+        data: {
+          labels: cat2List.map(d => d[0]),
+          datasets: [{
+            label: `Stok (${unitLabel})`,
+            data: cat2List.map(d => Number(d[1].toFixed(decimals))),
+            backgroundColor: '#10b981',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => `Stok: ${formatNum(ctx.parsed.y, decimals)} ${unitLabel}` } }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+            x: { grid: { display: false }, ticks: { color: '#475569', font: { size: 11 } } }
+          }
+        }
+      });
+
+      if (chartInstances.cat3) chartInstances.cat3.destroy();
+      chartInstances.cat3 = new Chart(document.getElementById('chartCat3'), {
+        type: 'bar',
+        data: {
+          labels: cat3List.map(d => d[0]),
+          datasets: [{
+            label: `Stok (${unitLabel})`,
+            data: cat3List.map(d => Number(d[1].toFixed(decimals))),
+            backgroundColor: '#6366f1',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => `Stok: ${formatNum(ctx.parsed.x, decimals)} ${unitLabel}` } }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+            y: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '500' }, autoSkip: false } }
+          }
+        }
+      });
+    }
+
+    function updateCharts({ trendLabels, trendIn, trendOut, mfgList, cat1List, cat2List, cat3List, unitChart, decimals, isCable }) {
+      Chart.defaults.font.family = "'Inter', sans-serif";
+      Chart.defaults.color = '#64748b';
+
       if (chartInstances.trend) chartInstances.trend.destroy();
       chartInstances.trend = new Chart(document.getElementById('chartTrend'), {
         type: 'line',
@@ -1334,24 +2140,23 @@
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.y, dec)} ${chartUnit}` } }
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.y, decimals)} ${unitChart}` } }
           },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => isCable ? `${v} km` : v, font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
             x: { grid: { display: false }, ticks: { font: { size: 11 } } }
           }
         }
       });
 
-      // 2. Manufacturer Horizontal Bar
       if (chartInstances.mfg) chartInstances.mfg.destroy();
       chartInstances.mfg = new Chart(document.getElementById('chartManufacturer'), {
         type: 'bar',
         data: {
           labels: mfgList.map(d => d.name),
           datasets: [
-            { label: 'Inbound', data: mfgList.map(d => Number(d.inbound.toFixed(2))), backgroundColor: isCable ? '#0ea5e9' : '#4f46e5', borderRadius: 4 },
-            { label: 'Outbound', data: mfgList.map(d => Number(d.outbound.toFixed(2))), backgroundColor: isCable ? '#6366f1' : '#0ea5e9', borderRadius: 4 }
+            { label: 'Inbound', data: mfgList.map(d => d.inbound), backgroundColor: isCable ? '#0ea5e9' : '#4f46e5', borderRadius: 4 },
+            { label: 'Outbound', data: mfgList.map(d => d.outbound), backgroundColor: isCable ? '#6366f1' : '#0ea5e9', borderRadius: 4 }
           ]
         },
         options: {
@@ -1360,23 +2165,22 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.x, dec)} ${chartUnit}` } }
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.x, decimals)} ${unitChart}` } }
           },
           scales: {
-            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => isCable ? `${v} km` : v, font: { size: 11 } } },
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
             y: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '600' } } }
           }
         }
       });
 
-      // 3. Kategori 1 Doughnut
       if (chartInstances.cat1) chartInstances.cat1.destroy();
       chartInstances.cat1 = new Chart(document.getElementById('chartCat1'), {
         type: 'doughnut',
         data: {
           labels: cat1List.map(d => d[0]),
           datasets: [{
-            data: cat1List.map(d => Number(d[1].toFixed(2))),
+            data: cat1List.map(d => d[1]),
             backgroundColor: CHART_COLORS,
             borderWidth: 2,
             borderColor: '#ffffff'
@@ -1388,20 +2192,19 @@
           cutout: '62%',
           plugins: {
             legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.label}: ${formatNum(ctx.parsed, dec)} ${chartUnit}` } }
+            tooltip: { callbacks: { label: ctx => `${ctx.label}: ${formatNum(ctx.parsed, decimals)} ${unitChart}` } }
           }
         }
       });
 
-      // 4. Kategori 2 Grouped Bar (Inbound vs Outbound)
       if (chartInstances.cat2) chartInstances.cat2.destroy();
       chartInstances.cat2 = new Chart(document.getElementById('chartCat2'), {
         type: 'bar',
         data: {
           labels: cat2List.map(d => d.name),
           datasets: [
-            { label: 'Inbound', data: cat2List.map(d => Number(d.inbound.toFixed(2))), backgroundColor: '#10b981', borderRadius: 4 },
-            { label: 'Outbound', data: cat2List.map(d => Number(d.outbound.toFixed(2))), backgroundColor: '#f59e0b', borderRadius: 4 }
+            { label: 'Inbound', data: cat2List.map(d => d.inbound), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Outbound', data: cat2List.map(d => d.outbound), backgroundColor: '#f59e0b', borderRadius: 4 }
           ]
         },
         options: {
@@ -1409,7 +2212,7 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.y, dec)} ${chartUnit}` } }
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.y, decimals)} ${unitChart}` } }
           },
           scales: {
             y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
@@ -1418,15 +2221,14 @@
         }
       });
 
-      // 5. Kategori 3 Horizontal Bar (Full Width, Inbound vs Outbound)
       if (chartInstances.cat3) chartInstances.cat3.destroy();
       chartInstances.cat3 = new Chart(document.getElementById('chartCat3'), {
         type: 'bar',
         data: {
           labels: cat3List.map(d => d.name),
           datasets: [
-            { label: 'Inbound', data: cat3List.map(d => Number(d.inbound.toFixed(2))), backgroundColor: '#10b981', borderRadius: 4 },
-            { label: 'Outbound', data: cat3List.map(d => Number(d.outbound.toFixed(2))), backgroundColor: '#f59e0b', borderRadius: 4 }
+            { label: 'Inbound', data: cat3List.map(d => d.inbound), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Outbound', data: cat3List.map(d => d.outbound), backgroundColor: '#f59e0b', borderRadius: 4 }
           ]
         },
         options: {
@@ -1435,10 +2237,10 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.x, dec)} ${chartUnit}` } }
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.x, decimals)} ${unitChart}` } }
           },
           scales: {
-            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => isCable ? `${v} km` : v, font: { size: 11 } } },
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
             y: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '500' }, autoSkip: false } }
           }
         }
@@ -1446,12 +2248,11 @@
     }
 
     // =========================================================================
-    // 7. RENDER TABEL TRANSAKSI DINAMIS & EKSPOR CSV
+    // 6. RENDER TABEL DINAMIS & EKSPOR CSV
     // =========================================================================
     function getProcessedTableData(filteredData) {
       const mod = modules[activeModule];
       let rows = [...filteredData];
-
       if (mod.searchQuery.trim() !== '') {
         const q = mod.searchQuery.toLowerCase();
         rows = rows.filter(r =>
@@ -1486,7 +2287,7 @@
         tbody.innerHTML = `
           <tr>
             <td class="py-12 text-center text-slate-400">
-              Belum ada data transaksi yang dimuat.
+              Belum ada data yang dimuat untuk modul ini.
             </td>
           </tr>
         `;
@@ -1522,7 +2323,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="${cols.length}" class="py-12 text-center text-slate-400">
-              Tidak ada data transaksi yang sesuai. Silakan unggah file CSV atau ubah filter pencarian.
+              Tidak ada baris data yang sesuai. Silakan unggah file CSV atau ubah filter pencarian.
             </td>
           </tr>
         `;
@@ -1533,10 +2334,10 @@
 
           tr.innerHTML = cols.map(col => {
             const val = row[col];
-            if (col === dateCol) {
+            if (dateCol && col === dateCol) {
               return `<td class="py-3 px-3.5 whitespace-nowrap font-medium text-slate-800">${formatDateID(val)}</td>`;
             }
-            if (col === jenisCol) {
+            if (jenisCol && col === jenisCol) {
               const isIn = String(val || '').toLowerCase() !== 'outbound';
               return `
                 <td class="py-3 px-3.5 whitespace-nowrap">
@@ -1548,7 +2349,7 @@
                 </td>
               `;
             }
-            if (col === qtyCol) {
+            if (qtyCol && col === qtyCol) {
               const numVal = Number(val) || 0;
               return `
                 <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono font-semibold text-slate-900">
@@ -1564,7 +2365,7 @@
       }
 
       document.getElementById('table-pagination-info').innerHTML =
-        `Menampilkan <strong>${paginatedRows.length}</strong> dari <strong>${processed.length}</strong> transaksi`;
+        `Menampilkan <strong>${paginatedRows.length}</strong> dari <strong>${processed.length}</strong> baris`;
 
       const pagControls = document.getElementById('pagination-controls');
       if (mod.rowsPerPage === -1) {
@@ -1611,16 +2412,22 @@
       const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const yearSuffix = mod.selectedYears.length === 0 ? 'all' : [...mod.selectedYears].sort().join('_');
+      const suffix = mod.selectedYears.length === 0 ? 'all' : [...mod.selectedYears].sort().join('_');
+      const prefixMap = {
+        cable: 'cable_transactions',
+        kits: 'kits_transactions',
+        stock: 'cable_stock',
+        kits_stock: 'kits_stock'
+      };
       link.href = url;
-      link.download = `${activeModule}_transactions_${yearSuffix}.csv`;
+      link.download = `${prefixMap[activeModule] || 'data'}_${suffix}.csv`;
       link.click();
       URL.revokeObjectURL(url);
       triggerToast(`Berhasil mengunduh ${processed.length} baris ke CSV`);
     }
 
     // =========================================================================
-    // 8. RENDER MASTER & INISIALISASI EVENT
+    // 7. RENDER MASTER & INISIALISASI EVENT
     // =========================================================================
     function renderAll() {
       const filtered = getFilteredData();
@@ -1636,6 +2443,24 @@
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('filter-jenis').addEventListener('change', (e) => {
         modules[activeModule].selectedJenis = e.target.value;
+        modules[activeModule].currentPage = 1;
+        renderAll();
+      });
+
+      document.getElementById('filter-core').addEventListener('change', (e) => {
+        modules[activeModule].selectedCore = e.target.value;
+        modules[activeModule].currentPage = 1;
+        renderAll();
+      });
+
+      document.getElementById('filter-status').addEventListener('change', (e) => {
+        modules[activeModule].selectedStatus = e.target.value;
+        modules[activeModule].currentPage = 1;
+        renderAll();
+      });
+
+      document.getElementById('filter-partnum').addEventListener('change', (e) => {
+        modules[activeModule].selectedPartNum = e.target.value;
         modules[activeModule].currentPage = 1;
         renderAll();
       });
@@ -1656,6 +2481,9 @@
         const mod = modules[activeModule];
         mod.selectedYears = [];
         mod.selectedJenis = 'ALL';
+        mod.selectedCore = 'ALL';
+        mod.selectedStatus = 'ALL';
+        mod.selectedPartNum = 'ALL';
         mod.selectedDepo = 'ALL';
         mod.selectedMfg = 'ALL';
         mod.searchQuery = '';
@@ -1679,9 +2507,8 @@
       });
 
       document.getElementById('btn-prev-page').addEventListener('click', () => {
-        const mod = modules[activeModule];
-        if (mod.currentPage > 1) {
-          mod.currentPage--;
+        if (modules[activeModule].currentPage > 1) {
+          modules[activeModule].currentPage--;
           renderAll();
         }
       });
@@ -1697,24 +2524,27 @@
         const file = e.target.files?.[0];
         if (!file) return;
 
+        const mod = modules[activeModule];
         const reader = new FileReader();
         reader.onload = (evt) => {
           try {
-            const mod = modules[activeModule];
-            const { headers, schema, parsedRows } = parseCSVForModule(activeModule, evt.target.result);
+            const { headers, schema, parsedRows } = parseCSVText(evt.target.result, activeModule);
             if (parsedRows.length > 0) {
               mod.columns = headers;
               mod.schema = schema;
               mod.data = parsedRows;
-              mod.sortKey = schema.dateCol || headers[0];
+              mod.sortKey = schema.dateCol || schema.qtyCol || headers[0];
               mod.selectedYears = [];
               mod.selectedJenis = 'ALL';
+              mod.selectedCore = 'ALL';
+              mod.selectedStatus = 'ALL';
+              mod.selectedPartNum = 'ALL';
               mod.selectedDepo = 'ALL';
               mod.selectedMfg = 'ALL';
               mod.currentPage = 1;
               syncFilterOptions();
               switchTab('dashboard');
-              triggerToast(`Berhasil memuat ${parsedRows.length} transaksi ke modul ${activeModule === 'cable' ? 'Kabel Laut' : 'Kits'}`);
+              triggerToast(`Berhasil memuat ${parsedRows.length} baris dari ${file.name}`);
             } else {
               triggerToast('Tidak ada baris data valid yang ditemukan di dalam CSV.');
             }
@@ -1727,10 +2557,12 @@
         reader.readAsText(file);
       });
 
-      // Muat otomatis kedua file CSV dari direktori yang sama saat aplikasi dibuka
-      applyModuleBranding();
-      loadModuleDefaultCSV('cable', false);
-      loadModuleDefaultCSV('kits', false);
+      // Inisialisasi tema awal & muat otomatis keempat file CSV dari direktori yang sama
+      updateThemeAndLabels();
+      loadModuleCSV('cable', false);
+      loadModuleCSV('kits', false);
+      loadModuleCSV('stock', false);
+      loadModuleCSV('kits_stock', false);
     });
   </script>
 </body>
