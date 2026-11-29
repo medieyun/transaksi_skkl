@@ -231,16 +231,92 @@
             </select>
           </div>
 
-          <div id="filter-partnum-wrapper" class="hidden">
-            <label for="filter-partnum" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          <!-- Multiple Choice Dropdown: Item Name (Stok Kit) -->
+          <div id="filter-itemname-wrapper" class="hidden relative">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Item Name
+            </label>
+            <button
+              type="button"
+              id="itemname-dropdown-btn"
+              onclick="toggleMultiDropdown('itemname')"
+              class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none flex items-center justify-between gap-2 transition text-left"
+            >
+              <span id="itemname-dropdown-label" class="truncate">Semua Item Name</span>
+              <i class="fa-solid fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+            </button>
+            <div
+              id="itemname-dropdown-menu"
+              class="hidden absolute left-0 mt-1.5 w-72 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-lg z-40 p-2 space-y-1.5"
+            >
+              <div class="px-2 py-1 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                <span>Pilih Item Name (Multiple)</span>
+                <button
+                  type="button"
+                  onclick="selectAllMultiFilter('itemname')"
+                  class="text-emerald-600 hover:underline"
+                >
+                  Semua Item
+                </button>
+              </div>
+              <div class="relative px-1">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="itemname-search-input"
+                  oninput="filterMultiPopoverList('itemname', this.value)"
+                  placeholder="Cari item name..."
+                  class="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div id="itemname-filter-container" class="max-h-48 overflow-y-auto space-y-0.5 pt-0.5">
+                <!-- Opsi checkbox dirender dinamis -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Multiple Choice Dropdown: Part Number (Stok Kit) -->
+          <div id="filter-partnum-wrapper" class="hidden relative">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Part Number
             </label>
-            <select
-              id="filter-partnum"
-              class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            <button
+              type="button"
+              id="partnum-dropdown-btn"
+              onclick="toggleMultiDropdown('partnum')"
+              class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none flex items-center justify-between gap-2 transition text-left"
             >
-              <option value="ALL">Semua Part Number</option>
-            </select>
+              <span id="partnum-dropdown-label" class="truncate">Semua Part Number</span>
+              <i class="fa-solid fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+            </button>
+            <div
+              id="partnum-dropdown-menu"
+              class="hidden absolute left-0 mt-1.5 w-72 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-lg z-40 p-2 space-y-1.5"
+            >
+              <div class="px-2 py-1 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                <span>Pilih Part Number (Multiple)</span>
+                <button
+                  type="button"
+                  onclick="selectAllMultiFilter('partnum')"
+                  class="text-emerald-600 hover:underline"
+                >
+                  Semua Part
+                </button>
+              </div>
+              <div class="relative px-1">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="partnum-search-input"
+                  oninput="filterMultiPopoverList('partnum', this.value)"
+                  placeholder="Cari part number..."
+                  class="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div id="partnum-filter-container" class="max-h-48 overflow-y-auto space-y-0.5 pt-0.5">
+                <!-- Opsi checkbox dirender dinamis -->
+              </div>
+            </div>
           </div>
 
           <div>
@@ -349,7 +425,7 @@
         </div>
 
         <!-- KPI CARDS -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
             <div class="flex items-start justify-between">
               <div>
@@ -398,6 +474,19 @@
               </div>
               <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
                 <i class="fa-solid fa-layer-group text-base"></i>
+              </div>
+            </div>
+          </div>
+
+          <div id="kpi-wo-card" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-rata Penyelesaian WO</p>
+                <h3 id="kpi-wo-val" class="text-2xl font-bold text-slate-900 mt-1.5">-</h3>
+                <p id="kpi-wo-sub" class="text-xs font-medium text-purple-600 mt-1 truncate">Rentang tgl_transaksi &rarr; Tgl Approve</p>
+              </div>
+              <div class="p-3 bg-purple-50 text-purple-600 rounded-xl border border-purple-100 shrink-0">
+                <i class="fa-solid fa-stopwatch text-base"></i>
               </div>
             </div>
           </div>
@@ -657,6 +746,8 @@
         columns: [],
         schema: {
           dateCol: 'tgl_transaksi',
+          approveCol: 'Tgl Approve',
+          woCol: 'wo_number',
           jenisCol: 'jenis transaksi',
           depoCol: 'lokasi depo',
           mfgCol: 'manufacturer',
@@ -670,7 +761,8 @@
         selectedJenis: 'ALL',
         selectedCore: 'ALL',
         selectedStatus: 'ALL',
-        selectedPartNum: 'ALL',
+        selectedItemNames: [],
+        selectedPartNums: [],
         selectedDepo: 'ALL',
         selectedMfg: 'ALL',
         searchQuery: '',
@@ -688,6 +780,8 @@
         columns: [],
         schema: {
           dateCol: 'tgl_transaksi',
+          approveCol: 'Tgl Approve',
+          woCol: 'wo_number',
           jenisCol: 'jenis transaksi',
           depoCol: 'lokasi depo',
           mfgCol: 'manufacturer',
@@ -701,7 +795,8 @@
         selectedJenis: 'ALL',
         selectedCore: 'ALL',
         selectedStatus: 'ALL',
-        selectedPartNum: 'ALL',
+        selectedItemNames: [],
+        selectedPartNums: [],
         selectedDepo: 'ALL',
         selectedMfg: 'ALL',
         searchQuery: '',
@@ -719,6 +814,8 @@
         columns: [],
         schema: {
           dateCol: '',
+          approveCol: '',
+          woCol: '',
           jenisCol: '',
           depoCol: 'lokasi depo',
           mfgCol: 'manufacturer',
@@ -738,7 +835,8 @@
         selectedStatus: 'ALL', // Menyimpan pilihan Cable Status
         selectedTankInner: 'ALL', // Menyimpan pilihan Tank Inner
         selectedTankOuter: 'ALL', // Menyimpan pilihan Tank Outer
-        selectedPartNum: 'ALL',
+        selectedItemNames: [],
+        selectedPartNums: [],
         selectedDepo: 'ALL',
         selectedMfg: 'ALL',
         searchQuery: '',
@@ -756,6 +854,8 @@
         columns: [],
         schema: {
           dateCol: '',
+          approveCol: '',
+          woCol: '',
           jenisCol: '',
           depoCol: 'lokasi depo',
           mfgCol: 'manufacturer',
@@ -763,6 +863,7 @@
           cat1Col: '',
           cat2Col: '',
           cat3Col: '',
+          itemNameCol: '',
           partCol: '',
           statusCol: ''
         },
@@ -771,7 +872,8 @@
         selectedJenis: 'ALL', // Menyimpan pilihan Sub-kategori / Satuan / Armoring
         selectedCore: 'ALL',
         selectedStatus: 'ALL',
-        selectedPartNum: 'ALL', // Menyimpan pilihan Part Number
+        selectedItemNames: [], // Menyimpan multiple pilihan Item Name
+        selectedPartNums: [], // Menyimpan multiple pilihan Part Number
         selectedDepo: 'ALL',
         selectedMfg: 'ALL',
         searchQuery: '',
@@ -787,13 +889,86 @@
     const chartInstances = {};
 
     // =========================================================================
-    // 2. HELPER FORMATTING & TOAST
+    // 2. HELPER FORMATTING, PARSING TANGGAL & TOAST
     // =========================================================================
     function formatNum(val, decimals = 0) {
       return new Intl.NumberFormat('id-ID', {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
       }).format(val);
+    }
+
+    function normalizeDateStr(val) {
+      if (!val) return '';
+      let rawDate = String(val).trim().split(' ')[0];
+      if (/^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(rawDate)) {
+        const [d, m, y] = rawDate.split(/[/-]/);
+        rawDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+      }
+      return rawDate;
+    }
+
+    function parseDateToUTC(dateStr) {
+      if (!dateStr) return null;
+      const clean = normalizeDateStr(dateStr);
+      const isoMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (isoMatch) {
+        const y = parseInt(isoMatch[1], 10);
+        const m = parseInt(isoMatch[2], 10) - 1;
+        const d = parseInt(isoMatch[3], 10);
+        const dt = new Date(Date.UTC(y, m, d));
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      const parsed = new Date(clean);
+      if (isNaN(parsed.getTime())) return null;
+      return new Date(Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()));
+    }
+
+    function computeWOCompletionStats(rows, dateCol, approveCol, woCol) {
+      if (!dateCol || !approveCol) return null;
+      const MS_PER_DAY = 1000 * 60 * 60 * 24;
+      const woMap = new Map();
+      let rowLevelTotalDays = 0;
+      let rowLevelCount = 0;
+
+      rows.forEach((row, idx) => {
+        const startDt = parseDateToUTC(row[dateCol]);
+        const endDt = parseDateToUTC(row[approveCol]);
+        if (!startDt || !endDt) return;
+
+        const diffDays = Math.round((endDt.getTime() - startDt.getTime()) / MS_PER_DAY);
+        if (diffDays < 0) return;
+
+        rowLevelTotalDays += diffDays;
+        rowLevelCount++;
+
+        const woKeyRaw = woCol ? String(row[woCol] || '').trim() : '';
+        const woKey = woKeyRaw || `__ROW_${idx}`;
+        if (!woMap.has(woKey)) {
+          woMap.set(woKey, { totalDays: diffDays, count: 1, maxDays: diffDays });
+        } else {
+          const item = woMap.get(woKey);
+          item.totalDays += diffDays;
+          item.count += 1;
+          if (diffDays > item.maxDays) item.maxDays = diffDays;
+        }
+      });
+
+      if (rowLevelCount === 0) return null;
+
+      let woTotalDays = 0;
+      woMap.forEach(item => {
+        woTotalDays += item.totalDays / item.count;
+      });
+
+      const uniqueWoCount = woMap.size;
+      const avgDays = woTotalDays / uniqueWoCount;
+
+      return {
+        avgDays,
+        woCount: uniqueWoCount,
+        rowCount: rowLevelCount
+      };
     }
 
     function formatDateID(dateStr) {
@@ -835,13 +1010,19 @@
     function detectSchema(headers, moduleKey) {
       const findCol = (patterns) => {
         for (const p of patterns) {
+          const found = headers.find(h => h.toLowerCase().trim() === p);
+          if (found) return found;
+        }
+        for (const p of patterns) {
           const found = headers.find(h => h.toLowerCase().includes(p));
           if (found) return found;
         }
         return '';
       };
 
-      const dateCol = findCol(['tgl_transaksi', 'tgl', 'tanggal', 'date']) || headers[0];
+      const dateCol = findCol(['tgl_transaksi', 'tgl transaksi', 'tanggal_transaksi', 'tgl', 'tanggal', 'date']) || headers[0];
+      const approveCol = findCol(['tgl approve', 'tgl_approve', 'tanggal approve', 'tanggal_approve', 'approve_date', 'approved_date']);
+      const woCol = findCol(['wo_number', 'wo number', 'no_wo', 'nomor_wo', 'work_order', 'wo']);
       const jenisCol = findCol(['jenis transaksi', 'jenis_transaksi', 'jenis', 'type_tx', 'direction']);
       const depoCol = findCol(['lokasi depo', 'lokasi_depo', 'depo', 'warehouse', 'gudang', 'lokasi']);
       const mfgCol = findCol(['manufacturer', 'pabrik', 'merk', 'brand', 'vendor']);
@@ -858,6 +1039,8 @@
 
         return {
           dateCol: moduleKey === 'stock' ? '' : dateCol,
+          approveCol: moduleKey === 'stock' ? '' : approveCol,
+          woCol: moduleKey === 'stock' ? '' : woCol,
           jenisCol: moduleKey === 'stock' ? '' : jenisCol,
           depoCol,
           mfgCol,
@@ -874,9 +1057,10 @@
         const qtyCol = findCol(['qty', 'jumlah', 'quantity', 'volume', 'total', 'pcs', 'unit', 'set']);
         const unitCol = findCol(['satuan', 'uom', 'unit']);
         const partCol = findCol(['part_number', 'part_no', 'part number', 'kode_part', 'kode']);
+        const itemNameCol = findCol(['item_name', 'item name', 'nama_item', 'nama_barang', 'nama_kit', 'kit_name', 'kits_name', 'material', 'deskripsi', 'description']);
         const statusCol = findCol(['status', 'kondisi', 'condition']);
 
-        const excluded = new Set([dateCol, jenisCol, depoCol, mfgCol, qtyCol, unitCol, partCol, statusCol, 'id', 'no', 'keterangan', 'remarks', 'note', 'catatan']);
+        const excluded = new Set([dateCol, approveCol, woCol, jenisCol, depoCol, mfgCol, qtyCol, unitCol, partCol, itemNameCol, statusCol, 'id', 'no', 'keterangan', 'remarks', 'note', 'catatan']);
         const descriptiveCols = headers.filter(h => {
           const low = h.toLowerCase();
           return !excluded.has(h) && !low.includes('ship') && !low.includes('project') && !low.includes('system');
@@ -884,9 +1068,11 @@
 
         const cat1Col = findCol(['kategori', 'category', 'jenis_kit', 'kits_type', 'kit_type', 'tipe', 'type', 'kelompok', 'group']) || descriptiveCols[0] || mfgCol;
         const cat2Col = findCol(['sub_kategori', 'armoring', 'cable_type', 'kabel', 'satuan', 'uom', 'spesifikasi', 'spec', 'model']) || descriptiveCols[1] || unitCol || cat1Col;
-        const cat3Col = findCol(['nama_kit', 'kit_name', 'kits_name', 'nama_barang', 'item_name', 'nama_item', 'material', 'deskripsi', 'description', 'part_name', 'part_number', 'kode']) || descriptiveCols[0] || cat1Col;
+        const cat3Col = itemNameCol || partCol || descriptiveCols[0] || cat1Col;
         return {
           dateCol: moduleKey === 'kits_stock' ? '' : dateCol,
+          approveCol: moduleKey === 'kits_stock' ? '' : approveCol,
+          woCol: moduleKey === 'kits_stock' ? '' : woCol,
           jenisCol: moduleKey === 'kits_stock' ? '' : jenisCol,
           depoCol,
           mfgCol,
@@ -894,6 +1080,7 @@
           cat1Col,
           cat2Col,
           cat3Col: moduleKey === 'kits_stock' && partCol ? partCol : cat3Col,
+          itemNameCol: itemNameCol || descriptiveCols[0] || '',
           partCol,
           statusCol
         };
@@ -939,12 +1126,11 @@
           let val = cols[idx] !== undefined ? cols[idx] : '';
 
           if (schema.dateCol && h === schema.dateCol && val) {
-            let rawDate = val.split(' ')[0];
-            if (/^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(rawDate)) {
-              const [d, m, y] = rawDate.split(/[/-]/);
-              rawDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-            }
-            val = rawDate;
+            val = normalizeDateStr(val);
+          }
+
+          if (schema.approveCol && h === schema.approveCol && val) {
+            val = normalizeDateStr(val);
           }
 
           if (schema.qtyCol && h === schema.qtyCol) {
@@ -966,7 +1152,27 @@
           rowObj[h] = val;
         });
 
+        if (moduleKey === 'cable' || moduleKey === 'kits') {
+          const startDt = parseDateToUTC(rowObj[schema.dateCol]);
+          const endDt = parseDateToUTC(rowObj[schema.approveCol]);
+          if (startDt && endDt) {
+            const diffDays = Math.round((endDt.getTime() - startDt.getTime()) / (1000 * 60 * 60 * 24));
+            rowObj['Lama Order'] = diffDays >= 0 ? diffDays : '';
+          } else {
+            rowObj['Lama Order'] = '';
+          }
+        }
+
         parsedRows.push(rowObj);
+      }
+
+      if ((moduleKey === 'cable' || moduleKey === 'kits') && !headers.includes('Lama Order')) {
+        const approveIdx = schema.approveCol ? headers.indexOf(schema.approveCol) : -1;
+        if (approveIdx !== -1) {
+          headers.splice(approveIdx + 1, 0, 'Lama Order');
+        } else {
+          headers.push('Lama Order');
+        }
       }
 
       return { headers, schema, parsedRows };
@@ -998,7 +1204,8 @@
           mod.selectedStatus = 'ALL';
           mod.selectedTankInner = 'ALL';
           mod.selectedTankOuter = 'ALL';
-          mod.selectedPartNum = 'ALL';
+          mod.selectedItemNames = [];
+          mod.selectedPartNums = [];
           mod.selectedDepo = 'ALL';
           mod.selectedMfg = 'ALL';
           mod.currentPage = 1;
@@ -1030,7 +1237,8 @@
       mod.selectedStatus = 'ALL';
       mod.selectedTankInner = 'ALL';
       mod.selectedTankOuter = 'ALL';
-      mod.selectedPartNum = 'ALL';
+      mod.selectedItemNames = [];
+      mod.selectedPartNums = [];
       mod.selectedDepo = 'ALL';
       mod.selectedMfg = 'ALL';
       mod.currentPage = 1;
@@ -1048,6 +1256,18 @@
       const isStock = activeModule === 'stock';
       const isKitsStock = activeModule === 'kits_stock';
       const isInventory = isStock || isKitsStock;
+
+      const kpiGrid = document.getElementById('kpi-cards-grid');
+      const kpiWoCard = document.getElementById('kpi-wo-card');
+      if (kpiGrid && kpiWoCard) {
+        if (isInventory) {
+          kpiGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+          kpiWoCard.classList.add('hidden');
+        } else {
+          kpiGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4';
+          kpiWoCard.classList.remove('hidden');
+        }
+      }
 
       let activeBtnCls = 'bg-sky-600 text-white shadow-xs';
       let accentText = 'text-sky-600';
@@ -1131,6 +1351,7 @@
       const statusWrapper = document.getElementById('filter-status-wrapper');
       const tankInnerWrapper = document.getElementById('filter-tankinner-wrapper');
       const tankOuterWrapper = document.getElementById('filter-tankouter-wrapper');
+      const itemNameWrapper = document.getElementById('filter-itemname-wrapper');
       const partNumWrapper = document.getElementById('filter-partnum-wrapper');
       const { cat1Col, cat2Col } = modules[activeModule].schema;
 
@@ -1144,6 +1365,7 @@
         statusWrapper.classList.remove('hidden');
         tankInnerWrapper.classList.remove('hidden');
         tankOuterWrapper.classList.remove('hidden');
+        itemNameWrapper.classList.add('hidden');
         partNumWrapper.classList.add('hidden');
       } else if (isKitsStock) {
         const cat1Label = cat1Col ? formatHeaderLabel(cat1Col) : 'Kategori Kits';
@@ -1152,11 +1374,12 @@
         document.getElementById('popover-filter-title').textContent = `Pilih ${cat1Label}`;
         document.getElementById('btn-select-all-years').textContent = 'Semua Kategori';
         document.getElementById('label-filter-dim1').textContent = cat2Label;
-        secondaryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5';
+        secondaryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5';
         coreWrapper.classList.add('hidden');
         statusWrapper.classList.add('hidden');
         tankInnerWrapper.classList.add('hidden');
         tankOuterWrapper.classList.add('hidden');
+        itemNameWrapper.classList.remove('hidden');
         partNumWrapper.classList.remove('hidden');
       } else {
         document.getElementById('primary-filter-header').innerHTML = `<i class="fa-regular fa-calendar ${accentText}"></i><span>Filter Tahun (tgl_transaksi)</span>`;
@@ -1168,6 +1391,7 @@
         statusWrapper.classList.add('hidden');
         tankInnerWrapper.classList.add('hidden');
         tankOuterWrapper.classList.add('hidden');
+        itemNameWrapper.classList.add('hidden');
         partNumWrapper.classList.add('hidden');
       }
       document.getElementById('btn-select-all-years').className = `${accentText} hover:underline`;
@@ -1248,7 +1472,7 @@
 
     function syncFilterOptions() {
       const mod = modules[activeModule];
-      const { dateCol, depoCol, mfgCol, cat1Col, cat2Col, cat3Col, partCol, statusCol, tankInnerCol, tankOuterCol } = mod.schema;
+      const { dateCol, depoCol, mfgCol, cat1Col, cat2Col, cat3Col, itemNameCol, partCol, statusCol, tankInnerCol, tankOuterCol } = mod.schema;
       const isCable = activeModule === 'cable';
       const isStock = activeModule === 'stock';
       const isKitsStock = activeModule === 'kits_stock';
@@ -1327,7 +1551,6 @@
       const statusSelect = document.getElementById('filter-status');
       const tankInnerSelect = document.getElementById('filter-tankinner');
       const tankOuterSelect = document.getElementById('filter-tankouter');
-      const partNumSelect = document.getElementById('filter-partnum');
 
       if (isInventory) {
         const dim1Options = cat2Col
@@ -1343,18 +1566,57 @@
         jenisSelect.value = dim1Options.includes(mod.selectedJenis) ? mod.selectedJenis : 'ALL';
 
         if (isKitsStock) {
+          // Multiple Choice: Item Name
+          const activeItemCol = itemNameCol || cat3Col;
+          const itemOptions = activeItemCol
+            ? Array.from(new Set(mod.data.map(r => r[activeItemCol]).filter(Boolean))).sort()
+            : [];
+          mod.selectedItemNames = mod.selectedItemNames.filter(v => itemOptions.includes(v));
+          const itemSearchEl = document.getElementById('itemname-search-input');
+          renderCheckboxPopover({
+            containerId: 'itemname-filter-container',
+            labelId: 'itemname-dropdown-label',
+            options: itemOptions,
+            searchText: itemSearchEl ? itemSearchEl.value : '',
+            selectedValues: mod.selectedItemNames,
+            defaultText: 'Semua Item Name',
+            singlePrefix: '',
+            multiSuffix: 'Item Dipilih',
+            activeBgClass: 'bg-emerald-50 text-emerald-700 font-semibold',
+            checkboxClass: 'text-emerald-600 focus:ring-emerald-500',
+            onChangeValues: (nextVals) => {
+              mod.selectedItemNames = nextVals;
+              mod.currentPage = 1;
+              syncFilterOptions();
+              renderAll();
+            }
+          });
+
+          // Multiple Choice: Part Number
           const activePartCol = partCol || cat3Col;
           const partOptions = activePartCol
             ? Array.from(new Set(mod.data.map(r => r[activePartCol]).filter(Boolean))).sort()
             : [];
-          partNumSelect.innerHTML = '<option value="ALL">Semua Part Number</option>';
-          partOptions.forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p;
-            opt.textContent = p;
-            partNumSelect.appendChild(opt);
+          mod.selectedPartNums = mod.selectedPartNums.filter(v => partOptions.includes(v));
+          const partSearchEl = document.getElementById('partnum-search-input');
+          renderCheckboxPopover({
+            containerId: 'partnum-filter-container',
+            labelId: 'partnum-dropdown-label',
+            options: partOptions,
+            searchText: partSearchEl ? partSearchEl.value : '',
+            selectedValues: mod.selectedPartNums,
+            defaultText: 'Semua Part Number',
+            singlePrefix: '',
+            multiSuffix: 'Part Dipilih',
+            activeBgClass: 'bg-emerald-50 text-emerald-700 font-semibold',
+            checkboxClass: 'text-emerald-600 focus:ring-emerald-500',
+            onChangeValues: (nextVals) => {
+              mod.selectedPartNums = nextVals;
+              mod.currentPage = 1;
+              syncFilterOptions();
+              renderAll();
+            }
           });
-          partNumSelect.value = partOptions.includes(mod.selectedPartNum) ? mod.selectedPartNum : 'ALL';
         }
 
         if (isStock) {
@@ -1444,7 +1706,175 @@
       mfgSelect.value = mfgs.includes(mod.selectedMfg) ? mod.selectedMfg : 'ALL';
     }
 
+    function renderCheckboxPopover({
+      containerId,
+      labelId,
+      options,
+      searchText = '',
+      selectedValues,
+      defaultText,
+      singlePrefix,
+      multiSuffix,
+      activeBgClass,
+      checkboxClass,
+      onChangeValues
+    }) {
+      const container = document.getElementById(containerId);
+      const labelEl = document.getElementById(labelId);
+      if (!container || !labelEl) return;
+
+      container.innerHTML = '';
+      const sortedSel = [...selectedValues].sort();
+
+      if (sortedSel.length === 0) {
+        labelEl.textContent = defaultText;
+      } else if (sortedSel.length <= 2) {
+        labelEl.textContent = `${singlePrefix}${sortedSel.join(', ')}`;
+      } else {
+        labelEl.textContent = `${sortedSel.length} ${multiSuffix}`;
+      }
+
+      const normalizedSearch = String(searchText || '').trim().toLowerCase();
+      const filteredOptions = normalizedSearch
+        ? options.filter(opt => String(opt).toLowerCase().includes(normalizedSearch))
+        : options;
+
+      if (filteredOptions.length === 0) {
+        const emptyMsg = options.length === 0
+          ? 'Tidak ada data pilihan'
+          : `Tidak ditemukan "${searchText.trim()}"`;
+        container.innerHTML = `<div class="px-2.5 py-2 text-xs text-slate-400">${emptyMsg}</div>`;
+        return;
+      }
+
+      filteredOptions.forEach(optVal => {
+        const isChecked = selectedValues.includes(optVal);
+        const label = document.createElement('label');
+        label.className = `flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm cursor-pointer transition select-none ${
+          isChecked ? activeBgClass : 'text-slate-700 hover:bg-slate-50'
+        }`;
+        label.innerHTML = `
+          <input
+            type="checkbox"
+            value="${String(optVal).replace(/"/g, '&quot;')}"
+            ${isChecked ? 'checked' : ''}
+            class="w-4 h-4 rounded border-slate-300 ${checkboxClass} cursor-pointer shrink-0"
+          />
+          <span class="truncate" title="${String(optVal).replace(/"/g, '&quot;')}">${optVal}</span>
+        `;
+        const checkbox = label.querySelector('input');
+        checkbox.addEventListener('change', () => {
+          let next;
+          if (checkbox.checked) {
+            next = [...selectedValues, optVal];
+            if (next.length === options.length) next = [];
+          } else {
+            next = selectedValues.filter(v => v !== optVal);
+          }
+          onChangeValues(next);
+        });
+        container.appendChild(label);
+      });
+    }
+
+    function filterMultiPopoverList(key, queryText) {
+      const mod = modules[activeModule];
+      if (activeModule !== 'kits_stock') return;
+
+      const { cat3Col, itemNameCol, partCol } = mod.schema;
+      if (key === 'itemname') {
+        const activeItemCol = itemNameCol || cat3Col;
+        const itemOptions = activeItemCol
+          ? Array.from(new Set(mod.data.map(r => r[activeItemCol]).filter(Boolean))).sort()
+          : [];
+        renderCheckboxPopover({
+          containerId: 'itemname-filter-container',
+          labelId: 'itemname-dropdown-label',
+          options: itemOptions,
+          searchText: queryText,
+          selectedValues: mod.selectedItemNames,
+          defaultText: 'Semua Item Name',
+          singlePrefix: '',
+          multiSuffix: 'Item Dipilih',
+          activeBgClass: 'bg-emerald-50 text-emerald-700 font-semibold',
+          checkboxClass: 'text-emerald-600 focus:ring-emerald-500',
+          onChangeValues: (nextVals) => {
+            mod.selectedItemNames = nextVals;
+            mod.currentPage = 1;
+            syncFilterOptions();
+            renderAll();
+          }
+        });
+      } else if (key === 'partnum') {
+        const activePartCol = partCol || cat3Col;
+        const partOptions = activePartCol
+          ? Array.from(new Set(mod.data.map(r => r[activePartCol]).filter(Boolean))).sort()
+          : [];
+        renderCheckboxPopover({
+          containerId: 'partnum-filter-container',
+          labelId: 'partnum-dropdown-label',
+          options: partOptions,
+          searchText: queryText,
+          selectedValues: mod.selectedPartNums,
+          defaultText: 'Semua Part Number',
+          singlePrefix: '',
+          multiSuffix: 'Part Dipilih',
+          activeBgClass: 'bg-emerald-50 text-emerald-700 font-semibold',
+          checkboxClass: 'text-emerald-600 focus:ring-emerald-500',
+          onChangeValues: (nextVals) => {
+            mod.selectedPartNums = nextVals;
+            mod.currentPage = 1;
+            syncFilterOptions();
+            renderAll();
+          }
+        });
+      }
+    }
+
+    function toggleMultiDropdown(key) {
+      const menuId = key === 'itemname' ? 'itemname-dropdown-menu' : 'partnum-dropdown-menu';
+      const otherMenuId = key === 'itemname' ? 'partnum-dropdown-menu' : 'itemname-dropdown-menu';
+      const inputId = key === 'itemname' ? 'itemname-search-input' : 'partnum-search-input';
+      const menu = document.getElementById(menuId);
+      const otherMenu = document.getElementById(otherMenuId);
+      const yearMenu = document.getElementById('year-dropdown-menu');
+
+      if (otherMenu) otherMenu.classList.add('hidden');
+      if (yearMenu) yearMenu.classList.add('hidden');
+      if (menu) {
+        const isOpening = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden');
+        if (isOpening) {
+          const searchInput = document.getElementById(inputId);
+          if (searchInput) {
+            setTimeout(() => searchInput.focus(), 10);
+          }
+        }
+      }
+    }
+
+    function selectAllMultiFilter(key) {
+      const mod = modules[activeModule];
+      if (key === 'itemname') {
+        mod.selectedItemNames = [];
+        const input = document.getElementById('itemname-search-input');
+        if (input) input.value = '';
+      } else if (key === 'partnum') {
+        mod.selectedPartNums = [];
+        const input = document.getElementById('partnum-search-input');
+        if (input) input.value = '';
+      }
+      mod.currentPage = 1;
+      syncFilterOptions();
+      renderAll();
+    }
+
     function toggleYearDropdown() {
+      const itemMenu = document.getElementById('itemname-dropdown-menu');
+      const partMenu = document.getElementById('partnum-dropdown-menu');
+      if (itemMenu) itemMenu.classList.add('hidden');
+      if (partMenu) partMenu.classList.add('hidden');
+
       const menu = document.getElementById('year-dropdown-menu');
       menu.classList.toggle('hidden');
     }
@@ -1458,16 +1888,28 @@
     }
 
     document.addEventListener('click', (e) => {
-      const wrapper = document.getElementById('year-dropdown-wrapper');
-      const menu = document.getElementById('year-dropdown-menu');
-      if (wrapper && menu && !wrapper.contains(e.target)) {
-        menu.classList.add('hidden');
+      const yearWrapper = document.getElementById('year-dropdown-wrapper');
+      const yearMenu = document.getElementById('year-dropdown-menu');
+      if (yearWrapper && yearMenu && !yearWrapper.contains(e.target)) {
+        yearMenu.classList.add('hidden');
+      }
+
+      const itemWrapper = document.getElementById('filter-itemname-wrapper');
+      const itemMenu = document.getElementById('itemname-dropdown-menu');
+      if (itemWrapper && itemMenu && !itemWrapper.contains(e.target)) {
+        itemMenu.classList.add('hidden');
+      }
+
+      const partWrapper = document.getElementById('filter-partnum-wrapper');
+      const partMenu = document.getElementById('partnum-dropdown-menu');
+      if (partWrapper && partMenu && !partWrapper.contains(e.target)) {
+        partMenu.classList.add('hidden');
       }
     });
 
     function getFilteredData() {
       const mod = modules[activeModule];
-      const { dateCol, jenisCol, depoCol, mfgCol, cat1Col, cat2Col, cat3Col, partCol, statusCol, tankInnerCol, tankOuterCol } = mod.schema;
+      const { dateCol, jenisCol, depoCol, mfgCol, cat1Col, cat2Col, cat3Col, itemNameCol, partCol, statusCol, tankInnerCol, tankOuterCol } = mod.schema;
       return mod.data.filter(row => {
         if (mod.mode === 'inventory') {
           if (mod.selectedYears.length > 0 && !mod.selectedYears.includes(row[cat1Col])) return false;
@@ -1479,8 +1921,11 @@
             if (mod.selectedTankOuter !== 'ALL' && tankOuterCol && String(row[tankOuterCol]) !== String(mod.selectedTankOuter)) return false;
           }
           if (activeModule === 'kits_stock') {
+            const activeItemCol = itemNameCol || cat3Col;
+            if (mod.selectedItemNames.length > 0 && activeItemCol && !mod.selectedItemNames.includes(row[activeItemCol])) return false;
+
             const activePartCol = partCol || cat3Col;
-            if (mod.selectedPartNum !== 'ALL' && activePartCol && row[activePartCol] !== mod.selectedPartNum) return false;
+            if (mod.selectedPartNums.length > 0 && activePartCol && !mod.selectedPartNums.includes(row[activePartCol])) return false;
           }
         } else {
           const rowYear = extractYear(row[dateCol]);
@@ -1524,7 +1969,7 @@
         tankCardEl.classList.toggle('hidden', activeModule !== 'stock');
       }
 
-      const { dateCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, partCol, tankInnerCol, tankOuterCol } = mod.schema;
+      const { dateCol, approveCol, woCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, partCol, tankInnerCol, tankOuterCol } = mod.schema;
 
       // =======================================================================
       // MODE INVENTARIS: STOK KABEL (v_list_cable.csv - abaikan label_id & system)
@@ -1560,9 +2005,6 @@
           depoMap[depo].totalM += lenM;
           depoMap[depo].count++;
 
-          // Agregasi Okupansi Tank dipisahkan berdasarkan Lokasi Depo:
-          // Sumbu-X = nilai unik dari isi tank_inner & tank_outer (misal Tank 1, Tank 2, dst.)
-          // Stacked series = kontribusi Length (m) dari posisi Tank Inner vs Tank Outer
           const rawInner = (tankInnerCol && row[tankInnerCol] !== undefined && String(row[tankInnerCol]).trim() !== '')
             ? String(row[tankInnerCol]).trim()
             : '';
@@ -1627,7 +2069,6 @@
         const uniqueMfgs = Object.keys(mfgMap).length;
         const avgLengthM = filteredData.length > 0 ? totalStockM / filteredData.length : 0;
 
-        // Period Banner diubah menjadi Ringkasan Inventaris
         document.getElementById('period-icon').className = 'fa-solid fa-warehouse text-teal-600 text-sm';
         document.getElementById('period-label').textContent = 'Status Inventaris Stok Kabel:';
         document.getElementById('period-badges').innerHTML = `
@@ -1639,7 +2080,6 @@
           </div>
         `;
 
-        // KPI Cards
         document.getElementById('kpi-inbound-title').textContent = 'Total Panjang Stok';
         document.getElementById('kpi-inbound-val').innerHTML = `${formatNum(totalStockM, 0)} <span class="text-sm font-medium text-slate-500">m</span>`;
         document.getElementById('kpi-inbound-sub').textContent = `${formatNum(totalStockM / 1000, 2)} km tersedia di depo`;
@@ -1660,7 +2100,6 @@
         document.getElementById('kpi-total-tx').textContent = `${Object.keys(depoMap).length} Depo`;
         document.getElementById('kpi-avg-sub').textContent = `Analitik bersih tanpa label_id & system`;
 
-        // Chart Titles
         document.getElementById('chart-trend-title').textContent = 'Distribusi Stok per Cable Type';
         document.getElementById('chart-trend-sub').textContent = 'Total panjang stok kabel tersedia (km)';
         const badgeEl = document.getElementById('badge-trend-year');
@@ -1710,7 +2149,6 @@
           secondaryColor: '#0284c7'
         });
 
-        // Depo Summary untuk Stok
         document.getElementById('depo-section-title').textContent = 'Sebaran Stok Kabel per Lokasi Depo';
         document.getElementById('depo-section-sub').textContent = 'Proporsi kapasitas dan total panjang kabel tersimpan di masing-masing depo';
 
@@ -1791,7 +2229,6 @@
         const uniqueMfgs = Object.keys(mfgMap).length;
         const avgQty = filteredData.length > 0 ? totalKitQty / filteredData.length : 0;
 
-        // Period Banner diubah menjadi Ringkasan Inventaris Kits
         document.getElementById('period-icon').className = 'fa-solid fa-boxes-stacked text-emerald-600 text-sm';
         document.getElementById('period-label').textContent = 'Status Inventaris Stok Kits:';
         document.getElementById('period-badges').innerHTML = `
@@ -1803,7 +2240,6 @@
           </div>
         `;
 
-        // KPI Cards
         document.getElementById('kpi-inbound-title').textContent = 'Total Stok Kits';
         document.getElementById('kpi-inbound-val').innerHTML = `${formatNum(totalKitQty, 0)} <span class="text-sm font-medium text-slate-500">unit</span>`;
         document.getElementById('kpi-inbound-sub').textContent = `${formatNum(filteredData.length)} baris inventaris`;
@@ -1824,7 +2260,6 @@
         document.getElementById('kpi-total-tx').textContent = `${Object.keys(depoMap).length} Depo`;
         document.getElementById('kpi-avg-sub').textContent = `Data stok kits & jointing aktif`;
 
-        // Chart Titles
         const cat1Label = cat1Col ? formatHeaderLabel(cat1Col) : 'Kategori Kits';
         const cat2Label = cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe / Satuan Kits';
         const cat3Label = activePartCol ? formatHeaderLabel(activePartCol) : 'Part Number';
@@ -1864,7 +2299,6 @@
           secondaryColor: '#4f46e5'
         });
 
-        // Depo Summary untuk Stok Kits
         document.getElementById('depo-section-title').textContent = 'Sebaran Stok Kits per Lokasi Depo';
         document.getElementById('depo-section-sub').textContent = 'Proporsi kapasitas dan jumlah stok kits tersimpan di masing-masing depo';
 
@@ -1915,7 +2349,6 @@
       const scaleDivisor = isCable ? 1000 : 1;
       const decimals = isCable ? 2 : 0;
 
-      // Update Period Banner & Judul Grafik sesuai modul
       document.getElementById('period-icon').className = `fa-regular fa-calendar-check ${isCable ? 'text-sky-600' : 'text-indigo-600'} text-sm`;
       document.getElementById('period-label').textContent = 'Periode Data Terfilter:';
       document.getElementById('period-badges').innerHTML = `
@@ -1993,7 +2426,6 @@
           outboundCount++;
         }
 
-        // Trend
         let ym = 'Unknown';
         let monthPart = '01';
         const strTgl = String(row[dateCol] || '');
@@ -2011,32 +2443,27 @@
         if (isIn) trendMap[trendKey].inbound += scaledVal;
         else trendMap[trendKey].outbound += scaledVal;
 
-        // Manufacturer
         const mfg = (mfgCol && row[mfgCol]) ? String(row[mfgCol]) : 'Lainnya';
         if (!mfgMap[mfg]) mfgMap[mfg] = { name: mfg, inbound: 0, outbound: 0, total: 0 };
         if (isIn) mfgMap[mfg].inbound += scaledVal;
         else mfgMap[mfg].outbound += scaledVal;
         mfgMap[mfg].total += scaledVal;
 
-        // Cat 1 (Doughnut)
         const c1 = (cat1Col && row[cat1Col]) ? String(row[cat1Col]) : 'Lainnya';
         cat1Map[c1] = (cat1Map[c1] || 0) + scaledVal;
 
-        // Cat 2 (Grouped Bar)
         const c2 = (cat2Col && row[cat2Col]) ? String(row[cat2Col]) : 'Lainnya';
         if (!cat2Map[c2]) cat2Map[c2] = { name: c2, inbound: 0, outbound: 0, total: 0 };
         if (isIn) cat2Map[c2].inbound += scaledVal;
         else cat2Map[c2].outbound += scaledVal;
         cat2Map[c2].total += scaledVal;
 
-        // Cat 3 (Full-width Horizontal Bar)
         const c3 = (cat3Col && row[cat3Col]) ? String(row[cat3Col]) : 'Lainnya';
         if (!cat3Map[c3]) cat3Map[c3] = { name: c3, inbound: 0, outbound: 0, total: 0 };
         if (isIn) cat3Map[c3].inbound += scaledVal;
         else cat3Map[c3].outbound += scaledVal;
         cat3Map[c3].total += scaledVal;
 
-        // Depo
         const depo = (depoCol && row[depoCol]) ? String(row[depoCol]) : 'Depo Utama';
         if (!depoMap[depo]) depoMap[depo] = { name: depo, inboundRaw: 0, outboundRaw: 0, count: 0 };
         if (isIn) depoMap[depo].inboundRaw += rawVal;
@@ -2044,12 +2471,10 @@
         depoMap[depo].count++;
       });
 
-      // Tanggal Awal & Akhir
       const sortedDates = filteredData.map(r => r[dateCol]).filter(Boolean).sort();
       document.getElementById('info-min-date').textContent = sortedDates.length > 0 ? formatDateID(sortedDates[0]) : '-';
       document.getElementById('info-max-date').textContent = sortedDates.length > 0 ? formatDateID(sortedDates[sortedDates.length - 1]) : '-';
 
-      // KPIs
       const netRaw = inboundRaw - outboundRaw;
       const totalCount = inboundCount + outboundCount;
       const avgRaw = totalCount > 0 ? (inboundRaw + outboundRaw) / totalCount : 0;
@@ -2074,7 +2499,19 @@
       document.getElementById('kpi-total-tx').textContent = formatNum(totalCount);
       document.getElementById('kpi-avg-sub').textContent = `Rata-rata: ${formatNum(avgRaw, isCable ? 0 : 1)} ${unitMain}/tx`;
 
-      // Badge Trend
+      const woStats = computeWOCompletionStats(filteredData, dateCol, approveCol, woCol);
+      const woValEl = document.getElementById('kpi-wo-val');
+      const woSubEl = document.getElementById('kpi-wo-sub');
+      if (woValEl && woSubEl) {
+        if (woStats) {
+          woValEl.innerHTML = `${formatNum(woStats.avgDays, 1)} <span class="text-sm font-medium text-slate-500">hari</span>`;
+          woSubEl.textContent = `Dari ${formatNum(woStats.woCount)} WO (${formatNum(woStats.rowCount)} baris approve)`;
+        } else {
+          woValEl.innerHTML = `- <span class="text-sm font-medium text-slate-500">hari</span>`;
+          woSubEl.textContent = `Data Tgl Approve belum tersedia`;
+        }
+      }
+
       const sortedSelYears = [...mod.selectedYears].sort();
       badgeEl.textContent = sortedSelYears.length === 0
         ? 'Semua Tahun'
@@ -2082,7 +2519,6 @@
           ? `Tahun ${sortedSelYears[0]}`
           : `Tahun ${sortedSelYears.join(', ')}`;
 
-      // Susun Data Chart
       let trendLabels = [], trendIn = [], trendOut = [];
       if (mod.selectedYears.length === 1) {
         trendLabels = MONTH_NAMES;
@@ -2106,7 +2542,6 @@
 
       updateCharts({ trendLabels, trendIn, trendOut, mfgList, cat1List, cat2List, cat3List, unitChart, decimals, isCable });
 
-      // Depo Summary
       const depoGrid = document.getElementById('depo-summary-grid');
       depoGrid.innerHTML = '';
       Object.values(depoMap).forEach(depo => {
@@ -2407,7 +2842,6 @@
       const mfgPrimary = isCable ? '#0ea5e9' : '#4f46e5';
       const mfgSecondary = isCable ? '#6366f1' : '#0ea5e9';
 
-      // 1. Trend Area/Line Chart
       if (chartInstances.trend) chartInstances.trend.destroy();
       chartInstances.trend = new Chart(document.getElementById('chartTrend'), {
         type: 'line',
@@ -2451,7 +2885,6 @@
         }
       });
 
-      // 2. Manufacturer Horizontal Bar
       if (chartInstances.mfg) chartInstances.mfg.destroy();
       chartInstances.mfg = new Chart(document.getElementById('chartManufacturer'), {
         type: 'bar',
@@ -2477,7 +2910,6 @@
         }
       });
 
-      // 3. Category 1 Doughnut
       if (chartInstances.cat1) chartInstances.cat1.destroy();
       chartInstances.cat1 = new Chart(document.getElementById('chartCat1'), {
         type: 'doughnut',
@@ -2501,7 +2933,6 @@
         }
       });
 
-      // 4. Category 2 Grouped Bar
       if (chartInstances.cat2) chartInstances.cat2.destroy();
       chartInstances.cat2 = new Chart(document.getElementById('chartCat2'), {
         type: 'bar',
@@ -2526,7 +2957,6 @@
         }
       });
 
-      // 5. Category 3 Horizontal Bar
       if (chartInstances.cat3) chartInstances.cat3.destroy();
       chartInstances.cat3 = new Chart(document.getElementById('chartCat3'), {
         type: 'bar',
@@ -2597,7 +3027,7 @@
       const tbody = document.getElementById('table-body');
       const tfoot = document.getElementById('table-foot');
       const cols = mod.columns;
-      const { dateCol, jenisCol, qtyCol, statusCol } = mod.schema;
+      const { dateCol, approveCol, jenisCol, qtyCol, statusCol } = mod.schema;
       const isCableType = activeModule === 'cable' || activeModule === 'stock';
       const unitLabel = isCableType ? 'm' : 'unit';
 
@@ -2616,13 +3046,12 @@
         return;
       }
 
-      // Render Header Tabel Dinamis
       thead.innerHTML = `
         <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           ${cols.map(col => `
             <th
               onclick="handleSortColumn('${col.replace(/'/g, "\\'")}')"
-              class="py-3.5 px-3.5 cursor-pointer hover:text-slate-800 select-none whitespace-nowrap ${col === qtyCol ? 'text-right' : ''}"
+              class="py-3.5 px-3.5 cursor-pointer hover:text-slate-800 select-none whitespace-nowrap ${(col === qtyCol || col === 'Lama Order') ? 'text-right' : ''}"
             >
               <span class="inline-flex items-center gap-1">
                 ${formatHeaderLabel(col)} <i class="fa-solid fa-sort text-slate-400"></i>
@@ -2658,7 +3087,7 @@
 
           tr.innerHTML = cols.map(col => {
             const val = row[col];
-            if (dateCol && col === dateCol) {
+            if ((dateCol && col === dateCol) || (approveCol && col === approveCol)) {
               return `<td class="py-3 px-3.5 whitespace-nowrap font-medium text-slate-800">${formatDateID(val)}</td>`;
             }
             if (jenisCol && col === jenisCol) {
@@ -2688,6 +3117,24 @@
                 </td>
               `;
             }
+            if (col === 'Lama Order') {
+              if (val === '' || val === null || val === undefined) {
+                return `<td class="py-3 px-3.5 whitespace-nowrap text-right text-slate-400">-</td>`;
+              }
+              const daysVal = Number(val) || 0;
+              const badgeCls = daysVal <= 3
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : daysVal <= 7
+                  ? 'bg-sky-50 text-sky-700 border-sky-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200';
+              return `
+                <td class="py-3 px-3.5 whitespace-nowrap text-right">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeCls}">
+                    ${formatNum(daysVal, 0)} hari
+                  </span>
+                </td>
+              `;
+            }
             if (qtyCol && col === qtyCol) {
               const numVal = Number(val) || 0;
               return `
@@ -2702,7 +3149,6 @@
           tbody.appendChild(tr);
         });
 
-        // Render Footer Ringkasan Total Kuantitas / Panjang
         let totalAllQty = 0;
         let inAllQty = 0;
         let outAllQty = 0;
@@ -2869,12 +3315,6 @@
         renderAll();
       });
 
-      document.getElementById('filter-partnum').addEventListener('change', (e) => {
-        modules[activeModule].selectedPartNum = e.target.value;
-        modules[activeModule].currentPage = 1;
-        renderAll();
-      });
-
       document.getElementById('filter-depo').addEventListener('change', (e) => {
         modules[activeModule].selectedDepo = e.target.value;
         modules[activeModule].currentPage = 1;
@@ -2895,12 +3335,17 @@
         mod.selectedStatus = 'ALL';
         mod.selectedTankInner = 'ALL';
         mod.selectedTankOuter = 'ALL';
-        mod.selectedPartNum = 'ALL';
+        mod.selectedItemNames = [];
+        mod.selectedPartNums = [];
         mod.selectedDepo = 'ALL';
         mod.selectedMfg = 'ALL';
         mod.searchQuery = '';
         mod.currentPage = 1;
         document.getElementById('table-search-input').value = '';
+        const itemSearchEl = document.getElementById('itemname-search-input');
+        const partSearchEl = document.getElementById('partnum-search-input');
+        if (itemSearchEl) itemSearchEl.value = '';
+        if (partSearchEl) partSearchEl.value = '';
         syncFilterOptions();
         renderAll();
         triggerToast('Semua filter telah diatur ulang');
@@ -2957,7 +3402,8 @@
               mod.selectedStatus = 'ALL';
               mod.selectedTankInner = 'ALL';
               mod.selectedTankOuter = 'ALL';
-              mod.selectedPartNum = 'ALL';
+              mod.selectedItemNames = [];
+              mod.selectedPartNums = [];
               mod.selectedDepo = 'ALL';
               mod.selectedMfg = 'ALL';
               mod.currentPage = 1;
@@ -2976,7 +3422,6 @@
         reader.readAsText(file);
       });
 
-      // Inisialisasi tema awal & muat otomatis keempat file CSV dari direktori yang sama
       updateThemeAndLabels();
       loadModuleCSV('cable', false);
       loadModuleCSV('kits', false);
