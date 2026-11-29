@@ -425,7 +425,7 @@
         </div>
 
         <!-- KPI CARDS -->
-        <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
             <div class="flex items-start justify-between">
               <div>
@@ -478,7 +478,7 @@
             </div>
           </div>
 
-          <div id="kpi-wo-card" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+          <div id="kpi-wo-card" class="hidden bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-rata Penyelesaian WO</p>
@@ -576,6 +576,222 @@
           </div>
           <div id="depo-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Dirender dinamis -->
+          </div>
+        </div>
+
+        <!-- REKAPITULASI PANJANG (MTR) BERDASARKAN MANUFACTURER, CABLE TYPE, ARMORING & CORE TYPE (TRANSAKSI KABEL) -->
+        <div id="cable-tx-spec-recap-card" class="hidden bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Rekapitulasi Panjang Kabel (mtr) per Spesifikasi</h2>
+              <p class="text-xs text-slate-500">Menghitung <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Inbound (m)</code>, <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Outbound (m)</code>, dan <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Net Flow (m)</code> berdasarkan Manufacturer, Cable Type, Armoring &amp; Core Type</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="cable-tx-recap-search"
+                  oninput="renderCableTxSpecRecapFilter()"
+                  placeholder="Cari manufacturer / tipe / core..."
+                  class="w-full sm:w-64 pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+              <span id="cable-tx-recap-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                0 Spesifikasi
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead id="cable-tx-recap-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              </thead>
+              <tbody id="cable-tx-recap-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+              </tbody>
+              <tfoot id="cable-tx-recap-foot" class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- REKAPITULASI QTY BERDASARKAN PART NUMBER & TYPE (TRANSAKSI KIT) -->
+        <div id="kits-tx-part-recap-card" class="hidden bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Rekapitulasi Jumlah Qty per Part Number &amp; Type</h2>
+              <p class="text-xs text-slate-500">Menghitung <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Inbound Qty</code>, <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Outbound Qty</code>, dan <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Net Flow</code> (diurutkan berdasarkan Type &amp; Part Number)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="kits-tx-recap-search"
+                  oninput="renderKitsTxPartRecapFilter()"
+                  placeholder="Cari part number / item / type..."
+                  class="w-full sm:w-64 pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <span id="kits-tx-recap-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                0 Item
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead id="kits-tx-recap-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              </thead>
+              <tbody id="kits-tx-recap-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+              </tbody>
+              <tfoot id="kits-tx-recap-foot" class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- REKAPITULASI SEGMEN & LENGTH PER DEPO (STOK KABEL - CABLE STATUS = SPARE) -->
+        <div id="cable-spare-depo-recap-card" class="hidden bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Rekapitulasi Segmen &amp; Panjang Kabel Spare per Lokasi Depo</h2>
+              <p class="text-xs text-slate-500">Hanya menghitung stok dengan <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">cable_status = spare</code> berdasarkan Manufacturer, Cable Type, Armoring, Core Type, dan # Core</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="cable-spare-recap-search"
+                  oninput="renderCableSpareRecapFilter()"
+                  placeholder="Cari manufacturer / tipe / core..."
+                  class="w-full sm:w-64 pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+              <span id="cable-spare-recap-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 whitespace-nowrap">
+                0 Spesifikasi
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead id="cable-spare-recap-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              </thead>
+              <tbody id="cable-spare-recap-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+              </tbody>
+              <tfoot id="cable-spare-recap-foot" class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- REKAPITULASI SEGMEN & LENGTH PER DEPO (STOK KABEL - CABLE STATUS = REMAINING) -->
+        <div id="cable-remaining-depo-recap-card" class="hidden bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Rekapitulasi Segmen &amp; Panjang Kabel Remaining per Lokasi Depo</h2>
+              <p class="text-xs text-slate-500">Hanya menghitung stok dengan <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">cable_status = remaining</code> berdasarkan Manufacturer, Cable Type, Armoring, Core Type, dan # Core</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="cable-remaining-recap-search"
+                  oninput="renderCableStatusRecapFilter('remaining')"
+                  placeholder="Cari manufacturer / tipe / core..."
+                  class="w-full sm:w-64 pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+              <span id="cable-remaining-recap-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                0 Spesifikasi
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead id="cable-remaining-recap-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              </thead>
+              <tbody id="cable-remaining-recap-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+              </tbody>
+              <tfoot id="cable-remaining-recap-foot" class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- REKAPITULASI SEGMEN & LENGTH PER DEPO (STOK KABEL - CABLE STATUS = SCRAP) -->
+        <div id="cable-scrap-depo-recap-card" class="hidden bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Rekapitulasi Segmen &amp; Panjang Kabel Scrap per Lokasi Depo</h2>
+              <p class="text-xs text-slate-500">Hanya menghitung stok dengan <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">cable_status = scrap</code> berdasarkan Manufacturer, Cable Type, Armoring, Core Type, dan # Core</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="cable-scrap-recap-search"
+                  oninput="renderCableStatusRecapFilter('scrap')"
+                  placeholder="Cari manufacturer / tipe / core..."
+                  class="w-full sm:w-64 pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
+                />
+              </div>
+              <span id="cable-scrap-recap-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                0 Spesifikasi
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead id="cable-scrap-recap-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              </thead>
+              <tbody id="cable-scrap-recap-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+              </tbody>
+              <tfoot id="cable-scrap-recap-foot" class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- REKAPITULASI UNIT PART NUMBER PER LOKASI DEPO (STOK KIT - TYPE TIDAK KOSONG) -->
+        <div id="kits-part-depo-recap-card" class="hidden bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Rekapitulasi Jumlah Unit Part Number per Lokasi Depo</h2>
+              <p class="text-xs text-slate-500">Hanya menghitung item Stok Kit dengan kolom <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">type</code> yang terisi (tidak kosong)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="kits-recap-search"
+                  oninput="renderKitsPartRecapFilter()"
+                  placeholder="Cari part number / item / type..."
+                  class="w-full sm:w-64 pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <span id="kits-recap-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                0 Part Number
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead id="kits-recap-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              </thead>
+              <tbody id="kits-recap-body" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+              </tbody>
+              <tfoot id="kits-recap-foot" class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+              </tfoot>
+            </table>
           </div>
         </div>
       </div>
@@ -788,7 +1004,9 @@
           qtyCol: 'qty',
           cat1Col: '',
           cat2Col: '',
-          cat3Col: ''
+          cat3Col: '',
+          itemNameCol: '',
+          partCol: ''
         },
         isLoading: true,
         selectedYears: [],
@@ -1947,6 +2165,12 @@
       const emptyEl = document.getElementById('dashboard-empty');
       const contentEl = document.getElementById('dashboard-content');
       const tankCardEl = document.getElementById('tank-occupancy-card');
+      const cableTxRecapCardEl = document.getElementById('cable-tx-spec-recap-card');
+      const kitsTxRecapCardEl = document.getElementById('kits-tx-part-recap-card');
+      const cableSpareRecapCardEl = document.getElementById('cable-spare-depo-recap-card');
+      const cableRemainingRecapCardEl = document.getElementById('cable-remaining-depo-recap-card');
+      const cableScrapRecapCardEl = document.getElementById('cable-scrap-depo-recap-card');
+      const kitsRecapCardEl = document.getElementById('kits-part-depo-recap-card');
 
       if (mod.isLoading) {
         loadingEl.classList.remove('hidden');
@@ -1968,8 +2192,26 @@
       if (tankCardEl) {
         tankCardEl.classList.toggle('hidden', activeModule !== 'stock');
       }
+      if (cableTxRecapCardEl) {
+        cableTxRecapCardEl.classList.toggle('hidden', activeModule !== 'cable');
+      }
+      if (kitsTxRecapCardEl) {
+        kitsTxRecapCardEl.classList.toggle('hidden', activeModule !== 'kits');
+      }
+      if (cableSpareRecapCardEl) {
+        cableSpareRecapCardEl.classList.toggle('hidden', activeModule !== 'stock');
+      }
+      if (cableRemainingRecapCardEl) {
+        cableRemainingRecapCardEl.classList.toggle('hidden', activeModule !== 'stock');
+      }
+      if (cableScrapRecapCardEl) {
+        cableScrapRecapCardEl.classList.toggle('hidden', activeModule !== 'stock');
+      }
+      if (kitsRecapCardEl) {
+        kitsRecapCardEl.classList.toggle('hidden', activeModule !== 'kits_stock');
+      }
 
-      const { dateCol, approveCol, woCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, partCol, tankInnerCol, tankOuterCol } = mod.schema;
+      const { dateCol, approveCol, woCol, jenisCol, depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, itemNameCol, partCol, statusCol, tankInnerCol, tankOuterCol } = mod.schema;
 
       // =======================================================================
       // MODE INVENTARIS: STOK KABEL (v_list_cable.csv - abaikan label_id & system)
@@ -2001,67 +2243,70 @@
           coreMap[core] = (coreMap[core] || 0) + lenKm;
 
           const depo = (depoCol && row[depoCol]) ? String(row[depoCol]) : 'Depo Utama';
-          if (!depoMap[depo]) depoMap[depo] = { name: depo, totalM: 0, count: 0 };
-          depoMap[depo].totalM += lenM;
-          depoMap[depo].count++;
+          const isTargetDepo = depo.toLowerCase().includes('batam') || depo.toLowerCase().includes('makassar');
+          if (isTargetDepo) {
+            if (!depoMap[depo]) depoMap[depo] = { name: depo, totalM: 0, count: 0 };
+            depoMap[depo].totalM += lenM;
+            depoMap[depo].count++;
 
-          const rawInner = (tankInnerCol && row[tankInnerCol] !== undefined && String(row[tankInnerCol]).trim() !== '')
-            ? String(row[tankInnerCol]).trim()
-            : '';
-          const rawOuter = (tankOuterCol && row[tankOuterCol] !== undefined && String(row[tankOuterCol]).trim() !== '')
-            ? String(row[tankOuterCol]).trim()
-            : '';
+            const rawInner = (tankInnerCol && row[tankInnerCol] !== undefined && String(row[tankInnerCol]).trim() !== '')
+              ? String(row[tankInnerCol]).trim()
+              : '';
+            const rawOuter = (tankOuterCol && row[tankOuterCol] !== undefined && String(row[tankOuterCol]).trim() !== '')
+              ? String(row[tankOuterCol]).trim()
+              : '';
 
-          if (!tankMap[depo]) {
-            tankMap[depo] = {};
-          }
-
-          const addTankSlot = (tankVal, slotType) => {
-            if (!tankVal || tankVal === '-' || tankVal === '0' || tankVal.toLowerCase() === 'null' || tankVal.toLowerCase() === 'none') {
-              return;
+            if (!tankMap[depo]) {
+              tankMap[depo] = {};
             }
-            const label = /^\d+$/.test(tankVal) ? `Tank ${tankVal}` : tankVal;
-            if (!tankMap[depo][label]) {
-              tankMap[depo][label] = {
-                tankLabel: label,
-                innerM: 0,
-                innerSeg: 0,
-                outerM: 0,
-                outerSeg: 0,
-                totalM: 0
-              };
-            }
-            if (slotType === 'inner') {
-              tankMap[depo][label].innerM += lenM;
-              tankMap[depo][label].innerSeg += 1;
+
+            const addTankSlot = (tankVal, slotType) => {
+              if (!tankVal || tankVal === '-' || tankVal === '0' || tankVal.toLowerCase() === 'null' || tankVal.toLowerCase() === 'none') {
+                return;
+              }
+              const label = /^\d+$/.test(tankVal) ? `Tank ${tankVal}` : tankVal;
+              if (!tankMap[depo][label]) {
+                tankMap[depo][label] = {
+                  tankLabel: label,
+                  innerM: 0,
+                  innerSeg: 0,
+                  outerM: 0,
+                  outerSeg: 0,
+                  totalM: 0
+                };
+              }
+              if (slotType === 'inner') {
+                tankMap[depo][label].innerM += lenM;
+                tankMap[depo][label].innerSeg += 1;
+              } else {
+                tankMap[depo][label].outerM += lenM;
+                tankMap[depo][label].outerSeg += 1;
+              }
+              tankMap[depo][label].totalM += lenM;
+            };
+
+            const hasValidInner = rawInner && rawInner !== '-' && rawInner !== '0' && rawInner.toLowerCase() !== 'null' && rawInner.toLowerCase() !== 'none';
+            const hasValidOuter = rawOuter && rawOuter !== '-' && rawOuter !== '0' && rawOuter.toLowerCase() !== 'null' && rawOuter.toLowerCase() !== 'none';
+
+            if (!hasValidInner && !hasValidOuter) {
+              const fallbackLabel = 'Non-Tank / Unassigned';
+              if (!tankMap[depo][fallbackLabel]) {
+                tankMap[depo][fallbackLabel] = {
+                  tankLabel: fallbackLabel,
+                  innerM: 0,
+                  innerSeg: 0,
+                  outerM: 0,
+                  outerSeg: 0,
+                  totalM: 0
+                };
+              }
+              tankMap[depo][fallbackLabel].outerM += lenM;
+              tankMap[depo][fallbackLabel].outerSeg += 1;
+              tankMap[depo][fallbackLabel].totalM += lenM;
             } else {
-              tankMap[depo][label].outerM += lenM;
-              tankMap[depo][label].outerSeg += 1;
+              if (hasValidInner) addTankSlot(rawInner, 'inner');
+              if (hasValidOuter) addTankSlot(rawOuter, 'outer');
             }
-            tankMap[depo][label].totalM += lenM;
-          };
-
-          const hasValidInner = rawInner && rawInner !== '-' && rawInner !== '0' && rawInner.toLowerCase() !== 'null' && rawInner.toLowerCase() !== 'none';
-          const hasValidOuter = rawOuter && rawOuter !== '-' && rawOuter !== '0' && rawOuter.toLowerCase() !== 'null' && rawOuter.toLowerCase() !== 'none';
-
-          if (!hasValidInner && !hasValidOuter) {
-            const fallbackLabel = 'Non-Tank / Unassigned';
-            if (!tankMap[depo][fallbackLabel]) {
-              tankMap[depo][fallbackLabel] = {
-                tankLabel: fallbackLabel,
-                innerM: 0,
-                innerSeg: 0,
-                outerM: 0,
-                outerSeg: 0,
-                totalM: 0
-              };
-            }
-            tankMap[depo][fallbackLabel].outerM += lenM;
-            tankMap[depo][fallbackLabel].outerSeg += 1;
-            tankMap[depo][fallbackLabel].totalM += lenM;
-          } else {
-            if (hasValidInner) addTankSlot(rawInner, 'inner');
-            if (hasValidOuter) addTankSlot(rawOuter, 'outer');
           }
         });
 
@@ -2186,6 +2431,10 @@
           `;
           depoGrid.appendChild(card);
         });
+
+        renderCableSpareDepoRecap(filteredData, { depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, statusCol });
+        renderCableStatusDepoRecap('remaining', filteredData, { depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, statusCol });
+        renderCableStatusDepoRecap('scrap', filteredData, { depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, statusCol });
 
         return;
       }
@@ -2336,6 +2585,8 @@
           `;
           depoGrid.appendChild(card);
         });
+
+        renderKitsPartDepoRecap(filteredData, { depoCol, qtyCol, cat1Col, cat2Col, itemNameCol, partCol });
 
         return;
       }
@@ -2582,6 +2833,827 @@
         `;
         depoGrid.appendChild(card);
       });
+
+      if (isCable) {
+        renderCableTxSpecRecap(filteredData, { jenisCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col });
+      } else {
+        renderKitsTxPartTypeRecap(filteredData, { jenisCol, qtyCol, cat1Col, cat2Col, itemNameCol, partCol });
+      }
+    }
+
+    let _lastCableTxRecapState = { rows: [] };
+
+    function renderCableTxSpecRecap(filteredData, { jenisCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col }) {
+      const groupMap = new Map();
+
+      filteredData.forEach(row => {
+        const mfgVal = (mfgCol && row[mfgCol] !== undefined && String(row[mfgCol]).trim() !== '') ? String(row[mfgCol]).trim() : '-';
+        const cTypeVal = (cat1Col && row[cat1Col] !== undefined && String(row[cat1Col]).trim() !== '') ? String(row[cat1Col]).trim() : '-';
+        const armVal = (cat2Col && row[cat2Col] !== undefined && String(row[cat2Col]).trim() !== '') ? String(row[cat2Col]).trim() : '-';
+        const coreTypeVal = (cat3Col && row[cat3Col] !== undefined && String(row[cat3Col]).trim() !== '') ? String(row[cat3Col]).trim() : '-';
+        const lenM = qtyCol ? (Number(row[qtyCol]) || 0) : 0;
+        const jenisVal = jenisCol ? String(row[jenisCol] ?? '').toLowerCase() : 'inbound';
+        const isIn = !jenisVal.includes('out');
+
+        const groupKey = `${mfgVal}|||${cTypeVal}|||${armVal}|||${coreTypeVal}`;
+        if (!groupMap.has(groupKey)) {
+          groupMap.set(groupKey, {
+            manufacturer: mfgVal,
+            cableType: cTypeVal,
+            armoring: armVal,
+            coreType: coreTypeVal,
+            inboundM: 0,
+            outboundM: 0,
+            netFlowM: 0
+          });
+        }
+
+        const entry = groupMap.get(groupKey);
+        if (isIn) {
+          entry.inboundM += lenM;
+        } else {
+          entry.outboundM += lenM;
+        }
+        entry.netFlowM = entry.inboundM - entry.outboundM;
+      });
+
+      const recapRows = Array.from(groupMap.values()).sort((a, b) =>
+        a.manufacturer.localeCompare(b.manufacturer, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.cableType.localeCompare(b.cableType, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.armoring.localeCompare(b.armoring, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.coreType.localeCompare(b.coreType, undefined, { numeric: true, sensitivity: 'base' })
+      );
+
+      _lastCableTxRecapState = { rows: recapRows };
+      renderCableTxSpecRecapFilter();
+    }
+
+    function renderCableTxSpecRecapFilter() {
+      const thead = document.getElementById('cable-tx-recap-head');
+      const tbody = document.getElementById('cable-tx-recap-body');
+      const tfoot = document.getElementById('cable-tx-recap-foot');
+      const badge = document.getElementById('cable-tx-recap-badge');
+      const searchInput = document.getElementById('cable-tx-recap-search');
+      if (!thead || !tbody || !tfoot) return;
+
+      const { rows } = _lastCableTxRecapState;
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const visibleRows = q
+        ? rows.filter(r =>
+            r.manufacturer.toLowerCase().includes(q) ||
+            r.cableType.toLowerCase().includes(q) ||
+            r.armoring.toLowerCase().includes(q) ||
+            r.coreType.toLowerCase().includes(q)
+          )
+        : rows;
+
+      if (badge) {
+        badge.textContent = `${formatNum(visibleRows.length)} Spesifikasi`;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-3.5 whitespace-nowrap">No</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Manufacturer</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Cable Type</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Armoring</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Core Type</th>
+          <th class="py-3 px-3.5 whitespace-nowrap text-right text-emerald-700">Inbound (m)</th>
+          <th class="py-3 px-3.5 whitespace-nowrap text-right text-amber-700">Outbound (m)</th>
+          <th class="py-3 px-3.5 whitespace-nowrap text-right bg-sky-50/70 text-sky-800">Net Flow (m)</th>
+        </tr>
+      `;
+
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-xs text-slate-400">
+              Tidak ada data transaksi kabel yang sesuai dengan filter atau pencarian saat ini.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let grandInbound = 0;
+      let grandOutbound = 0;
+      let grandNetFlow = 0;
+
+      tbody.innerHTML = visibleRows.map((item, idx) => {
+        grandInbound += item.inboundM;
+        grandOutbound += item.outboundM;
+        grandNetFlow += item.netFlowM;
+        const netCls = item.netFlowM > 0
+          ? 'text-sky-700'
+          : item.netFlowM < 0
+            ? 'text-rose-600'
+            : 'text-slate-500';
+        const netPrefix = item.netFlowM > 0 ? '+' : '';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-slate-400 text-xs">${idx + 1}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap font-semibold text-slate-800">${item.manufacturer}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-slate-700">${item.cableType}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-slate-700">${item.armoring}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-slate-700">${item.coreType}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono ${item.inboundM > 0 ? 'text-emerald-700 font-medium' : 'text-slate-300'}">${formatNum(item.inboundM, 0)}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono ${item.outboundM > 0 ? 'text-amber-700 font-medium' : 'text-slate-300'}">${formatNum(item.outboundM, 0)}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono font-bold ${netCls} bg-sky-50/40">${netPrefix}${formatNum(item.netFlowM, 0)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const grandNetCls = grandNetFlow > 0
+        ? 'text-sky-900'
+        : grandNetFlow < 0
+          ? 'text-rose-700'
+          : 'text-slate-700';
+      const grandNetPrefix = grandNetFlow > 0 ? '+' : '';
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-3 px-3.5 whitespace-nowrap uppercase tracking-wider text-slate-700">
+            Total Keseluruhan (${formatNum(visibleRows.length)} Spesifikasi • Net: ${grandNetPrefix}${formatNum(grandNetFlow / 1000, 2)} km)
+          </td>
+          <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono text-emerald-800">${formatNum(grandInbound, 0)} m</td>
+          <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono text-amber-800">${formatNum(grandOutbound, 0)} m</td>
+          <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono font-bold ${grandNetCls} bg-sky-100/70">${grandNetPrefix}${formatNum(grandNetFlow, 0)} m</td>
+        </tr>
+      `;
+    }
+
+    let _lastKitsTxRecapState = { rows: [] };
+
+    function renderKitsTxPartTypeRecap(filteredData, { jenisCol, qtyCol, cat1Col, cat2Col, itemNameCol, partCol }) {
+      const mod = modules.kits;
+      const typeCol = mod.columns.find(c => c.toLowerCase().trim() === 'type')
+        || [cat1Col, cat2Col].find(c => c && c.toLowerCase().includes('type'))
+        || cat1Col
+        || '';
+      const activePartCol = partCol || mod.columns.find(c => c.toLowerCase().includes('part')) || '';
+      const activeItemCol = itemNameCol || mod.columns.find(c => c.toLowerCase().includes('item') || c.toLowerCase().includes('nama')) || '';
+
+      const groupMap = new Map();
+
+      filteredData.forEach(row => {
+        const partVal = activePartCol ? String(row[activePartCol] ?? '').trim() : '';
+        const typeVal = typeCol ? String(row[typeCol] ?? '').trim() : '';
+        const itemVal = activeItemCol ? String(row[activeItemCol] ?? '').trim() : '';
+        const qtyVal = qtyCol ? (Number(row[qtyCol]) || 0) : 1;
+        const jenisVal = jenisCol ? String(row[jenisCol] ?? '').toLowerCase() : 'inbound';
+        const isIn = !jenisVal.includes('out');
+
+        const displayPart = partVal || '-';
+        const displayType = typeVal || '-';
+        const groupKey = `${displayPart}|||${displayType}`;
+
+        if (!groupMap.has(groupKey)) {
+          groupMap.set(groupKey, {
+            partNumber: displayPart,
+            itemName: itemVal || '-',
+            type: displayType,
+            inboundQty: 0,
+            outboundQty: 0,
+            netFlow: 0
+          });
+        }
+
+        const entry = groupMap.get(groupKey);
+        if (entry.itemName === '-' && itemVal) entry.itemName = itemVal;
+        if (isIn) {
+          entry.inboundQty += qtyVal;
+        } else {
+          entry.outboundQty += qtyVal;
+        }
+        entry.netFlow = entry.inboundQty - entry.outboundQty;
+      });
+
+      const recapRows = Array.from(groupMap.values()).sort((a, b) =>
+        a.type.localeCompare(b.type, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.partNumber.localeCompare(b.partNumber, undefined, { numeric: true, sensitivity: 'base' })
+      );
+
+      _lastKitsTxRecapState = { rows: recapRows };
+      renderKitsTxPartRecapFilter();
+    }
+
+    function renderKitsTxPartRecapFilter() {
+      const thead = document.getElementById('kits-tx-recap-head');
+      const tbody = document.getElementById('kits-tx-recap-body');
+      const tfoot = document.getElementById('kits-tx-recap-foot');
+      const badge = document.getElementById('kits-tx-recap-badge');
+      const searchInput = document.getElementById('kits-tx-recap-search');
+      if (!thead || !tbody || !tfoot) return;
+
+      const { rows } = _lastKitsTxRecapState;
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const visibleRows = q
+        ? rows.filter(r =>
+            r.partNumber.toLowerCase().includes(q) ||
+            r.itemName.toLowerCase().includes(q) ||
+            r.type.toLowerCase().includes(q)
+          )
+        : rows;
+
+      if (badge) {
+        badge.textContent = `${formatNum(visibleRows.length)} Item`;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-3.5 whitespace-nowrap">No</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Part Number</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Item Name</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Type</th>
+          <th class="py-3 px-3.5 whitespace-nowrap text-right text-emerald-700">Inbound Qty</th>
+          <th class="py-3 px-3.5 whitespace-nowrap text-right text-amber-700">Outbound Qty</th>
+          <th class="py-3 px-3.5 whitespace-nowrap text-right bg-indigo-50/70 text-indigo-800">Net Flow</th>
+        </tr>
+      `;
+
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-xs text-slate-400">
+              Tidak ada data transaksi kits yang sesuai dengan filter atau pencarian saat ini.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let grandInbound = 0;
+      let grandOutbound = 0;
+      let grandNetFlow = 0;
+
+      tbody.innerHTML = visibleRows.map((item, idx) => {
+        grandInbound += item.inboundQty;
+        grandOutbound += item.outboundQty;
+        grandNetFlow += item.netFlow;
+        const netCls = item.netFlow > 0
+          ? 'text-indigo-700'
+          : item.netFlow < 0
+            ? 'text-rose-600'
+            : 'text-slate-500';
+        const netPrefix = item.netFlow > 0 ? '+' : '';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-slate-400 text-xs">${idx + 1}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap font-semibold text-slate-800">${item.partNumber}</td>
+            <td class="py-2.5 px-3.5 max-w-[260px] truncate text-slate-700" title="${item.itemName.replace(/"/g, '&quot;')}">${item.itemName}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap">
+              ${item.type !== '-'
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">${item.type}</span>`
+                : `<span class="text-slate-400">-</span>`}
+            </td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono ${item.inboundQty > 0 ? 'text-emerald-700 font-medium' : 'text-slate-300'}">${formatNum(item.inboundQty, 0)}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono ${item.outboundQty > 0 ? 'text-amber-700 font-medium' : 'text-slate-300'}">${formatNum(item.outboundQty, 0)}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono font-bold ${netCls} bg-indigo-50/40">${netPrefix}${formatNum(item.netFlow, 0)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const grandNetCls = grandNetFlow > 0
+        ? 'text-indigo-900'
+        : grandNetFlow < 0
+          ? 'text-rose-700'
+          : 'text-slate-700';
+      const grandNetPrefix = grandNetFlow > 0 ? '+' : '';
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-3.5 whitespace-nowrap uppercase tracking-wider text-slate-700">
+            Total Keseluruhan (${formatNum(visibleRows.length)} Kombinasi Part &amp; Type)
+          </td>
+          <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono text-emerald-800">${formatNum(grandInbound, 0)}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono text-amber-800">${formatNum(grandOutbound, 0)}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono font-bold ${grandNetCls} bg-indigo-100/70">${grandNetPrefix}${formatNum(grandNetFlow, 0)}</td>
+        </tr>
+      `;
+    }
+
+    let _lastCableSpareRecapState = { rows: [], depos: [] };
+
+    function renderCableSpareDepoRecap(filteredData, { depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, statusCol }) {
+      const mod = modules.stock;
+      const activeStatusCol = statusCol || mod.columns.find(c => c.toLowerCase().includes('status')) || '';
+      const coreCountCol = mod.columns.find(c => {
+        const low = c.toLowerCase().trim();
+        return low === '# core' || low === '#core' || low === 'core' || low === 'jumlah_core' || low === 'core_count' || (low.includes('#') && low.includes('core'));
+      }) || '';
+
+      const depoSet = new Set();
+      const specMap = new Map();
+
+      filteredData.forEach(row => {
+        const statusVal = activeStatusCol ? String(row[activeStatusCol] ?? '').trim().toLowerCase() : '';
+        if (statusVal !== 'spare') return;
+
+        const mfgVal = (mfgCol && row[mfgCol] !== undefined && String(row[mfgCol]).trim() !== '') ? String(row[mfgCol]).trim() : '-';
+        const cTypeVal = (cat1Col && row[cat1Col] !== undefined && String(row[cat1Col]).trim() !== '') ? String(row[cat1Col]).trim() : '-';
+        const armVal = (cat2Col && row[cat2Col] !== undefined && String(row[cat2Col]).trim() !== '') ? String(row[cat2Col]).trim() : '-';
+        const coreTypeVal = (cat3Col && row[cat3Col] !== undefined && String(row[cat3Col]).trim() !== '') ? String(row[cat3Col]).trim() : '-';
+        const coreNumVal = (coreCountCol && row[coreCountCol] !== undefined && String(row[coreCountCol]).trim() !== '') ? String(row[coreCountCol]).trim() : '-';
+        const depoVal = (depoCol && row[depoCol] !== undefined && String(row[depoCol]).trim() !== '') ? String(row[depoCol]).trim() : 'Depo Utama';
+        const lenM = qtyCol ? (Number(row[qtyCol]) || 0) : 0;
+
+        depoSet.add(depoVal);
+
+        const groupKey = `${mfgVal}|||${cTypeVal}|||${armVal}|||${coreTypeVal}|||${coreNumVal}`;
+        if (!specMap.has(groupKey)) {
+          specMap.set(groupKey, {
+            manufacturer: mfgVal,
+            cableType: cTypeVal,
+            armoring: armVal,
+            coreType: coreTypeVal,
+            coreCount: coreNumVal,
+            depoStats: {},
+            totalSeg: 0,
+            totalLength: 0
+          });
+        }
+
+        const entry = specMap.get(groupKey);
+        if (!entry.depoStats[depoVal]) {
+          entry.depoStats[depoVal] = { seg: 0, length: 0 };
+        }
+        entry.depoStats[depoVal].seg += 1;
+        entry.depoStats[depoVal].length += lenM;
+        entry.totalSeg += 1;
+        entry.totalLength += lenM;
+      });
+
+      const depos = Array.from(depoSet).sort((a, b) => a.localeCompare(b));
+      const recapRows = Array.from(specMap.values()).sort((a, b) =>
+        a.manufacturer.localeCompare(b.manufacturer, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.cableType.localeCompare(b.cableType, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.armoring.localeCompare(b.armoring, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.coreType.localeCompare(b.coreType, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.coreCount.localeCompare(b.coreCount, undefined, { numeric: true, sensitivity: 'base' })
+      );
+
+      _lastCableSpareRecapState = { rows: recapRows, depos };
+      renderCableSpareRecapFilter();
+    }
+
+    function renderCableSpareRecapFilter() {
+      const thead = document.getElementById('cable-spare-recap-head');
+      const tbody = document.getElementById('cable-spare-recap-body');
+      const tfoot = document.getElementById('cable-spare-recap-foot');
+      const badge = document.getElementById('cable-spare-recap-badge');
+      const searchInput = document.getElementById('cable-spare-recap-search');
+      if (!thead || !tbody || !tfoot) return;
+
+      const { rows, depos } = _lastCableSpareRecapState;
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const visibleRows = q
+        ? rows.filter(r =>
+            r.manufacturer.toLowerCase().includes(q) ||
+            r.cableType.toLowerCase().includes(q) ||
+            r.armoring.toLowerCase().includes(q) ||
+            r.coreType.toLowerCase().includes(q) ||
+            r.coreCount.toLowerCase().includes(q)
+          )
+        : rows;
+
+      if (badge) {
+        badge.textContent = `${formatNum(visibleRows.length)} Spesifikasi`;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap border-r border-slate-200/80">No</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Manufacturer</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Cable Type</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Armoring</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Core Type</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap text-center border-r border-slate-200"># Core</th>
+          ${depos.map(d => `
+            <th colspan="2" class="py-2 px-3 whitespace-nowrap text-center border-r border-slate-200 bg-slate-100/70 text-slate-700">${d}</th>
+          `).join('')}
+          <th colspan="2" class="py-2 px-3 whitespace-nowrap text-center bg-teal-50/80 text-teal-800">Total Spare</th>
+        </tr>
+        <tr class="border-t border-slate-200">
+          ${depos.map(() => `
+            <th class="py-2 px-3 whitespace-nowrap text-right text-[10px]">Segmen</th>
+            <th class="py-2 px-3 whitespace-nowrap text-right text-[10px] border-r border-slate-200">Length (m)</th>
+          `).join('')}
+          <th class="py-2 px-3 whitespace-nowrap text-right text-[10px] bg-teal-50/60 text-teal-800">Segmen</th>
+          <th class="py-2 px-3 whitespace-nowrap text-right text-[10px] bg-teal-50/60 text-teal-800">Length (m)</th>
+        </tr>
+      `;
+
+      const totalCols = 8 + depos.length * 2;
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${totalCols}" class="py-8 text-center text-xs text-slate-400">
+              Tidak ada data Stok Kabel dengan <code class="bg-slate-100 px-1 rounded">cable_status = spare</code> untuk filter saat ini.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      const depoTotals = {};
+      depos.forEach(d => { depoTotals[d] = { seg: 0, length: 0 }; });
+      let grandSeg = 0;
+      let grandLength = 0;
+
+      tbody.innerHTML = visibleRows.map((item, idx) => {
+        grandSeg += item.totalSeg;
+        grandLength += item.totalLength;
+
+        const depoCells = depos.map(d => {
+          const st = item.depoStats[d] || { seg: 0, length: 0 };
+          depoTotals[d].seg += st.seg;
+          depoTotals[d].length += st.length;
+          return `
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono ${st.seg > 0 ? 'text-slate-700 font-medium' : 'text-slate-300'}">${st.seg > 0 ? formatNum(st.seg, 0) : '0'}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono border-r border-slate-100 ${st.length > 0 ? 'text-slate-800 font-semibold' : 'text-slate-300'}">${st.length > 0 ? formatNum(st.length, 0) : '0'}</td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-400 text-xs border-r border-slate-100">${idx + 1}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-800">${item.manufacturer}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${item.cableType}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${item.armoring}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${item.coreType}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-center font-mono text-slate-700 border-r border-slate-200">${item.coreCount}</td>
+            ${depoCells}
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono font-semibold text-teal-700 bg-teal-50/30">${formatNum(item.totalSeg, 0)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono font-bold text-teal-800 bg-teal-50/40">${formatNum(item.totalLength, 0)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="6" class="py-3 px-3 whitespace-nowrap uppercase tracking-wider text-slate-700 border-r border-slate-300">
+            Total Spare (${formatNum(visibleRows.length)} Spesifikasi • ${formatNum(grandLength / 1000, 2)} km)
+          </td>
+          ${depos.map(d => `
+            <td class="py-3 px-3 whitespace-nowrap text-right font-mono text-slate-800">${formatNum(depoTotals[d].seg, 0)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-right font-mono text-slate-900 border-r border-slate-300">${formatNum(depoTotals[d].length, 0)}</td>
+          `).join('')}
+          <td class="py-3 px-3 whitespace-nowrap text-right font-mono font-bold text-teal-800 bg-teal-100/70">${formatNum(grandSeg, 0)}</td>
+          <td class="py-3 px-3 whitespace-nowrap text-right font-mono font-bold text-teal-900 bg-teal-100/80">${formatNum(grandLength, 0)}</td>
+        </tr>
+      `;
+    }
+
+    const _lastCableStatusRecapState = {
+      remaining: { rows: [], depos: [] },
+      scrap: { rows: [], depos: [] }
+    };
+
+    function renderCableStatusDepoRecap(targetStatus, filteredData, { depoCol, mfgCol, qtyCol, cat1Col, cat2Col, cat3Col, statusCol }) {
+      const mod = modules.stock;
+      const activeStatusCol = statusCol || mod.columns.find(c => c.toLowerCase().includes('status')) || '';
+      const coreCountCol = mod.columns.find(c => {
+        const low = c.toLowerCase().trim();
+        return low === '# core' || low === '#core' || low === 'core' || low === 'jumlah_core' || low === 'core_count' || (low.includes('#') && low.includes('core'));
+      }) || '';
+
+      const depoSet = new Set();
+      const specMap = new Map();
+      const normalizedTarget = targetStatus.toLowerCase();
+
+      filteredData.forEach(row => {
+        const statusVal = activeStatusCol ? String(row[activeStatusCol] ?? '').trim().toLowerCase() : '';
+        if (statusVal !== normalizedTarget) return;
+
+        const mfgVal = (mfgCol && row[mfgCol] !== undefined && String(row[mfgCol]).trim() !== '') ? String(row[mfgCol]).trim() : '-';
+        const cTypeVal = (cat1Col && row[cat1Col] !== undefined && String(row[cat1Col]).trim() !== '') ? String(row[cat1Col]).trim() : '-';
+        const armVal = (cat2Col && row[cat2Col] !== undefined && String(row[cat2Col]).trim() !== '') ? String(row[cat2Col]).trim() : '-';
+        const coreTypeVal = (cat3Col && row[cat3Col] !== undefined && String(row[cat3Col]).trim() !== '') ? String(row[cat3Col]).trim() : '-';
+        const coreNumVal = (coreCountCol && row[coreCountCol] !== undefined && String(row[coreCountCol]).trim() !== '') ? String(row[coreCountCol]).trim() : '-';
+        const depoVal = (depoCol && row[depoCol] !== undefined && String(row[depoCol]).trim() !== '') ? String(row[depoCol]).trim() : 'Depo Utama';
+        const lenM = qtyCol ? (Number(row[qtyCol]) || 0) : 0;
+
+        depoSet.add(depoVal);
+
+        const groupKey = `${mfgVal}|||${cTypeVal}|||${armVal}|||${coreTypeVal}|||${coreNumVal}`;
+        if (!specMap.has(groupKey)) {
+          specMap.set(groupKey, {
+            manufacturer: mfgVal,
+            cableType: cTypeVal,
+            armoring: armVal,
+            coreType: coreTypeVal,
+            coreCount: coreNumVal,
+            depoStats: {},
+            totalSeg: 0,
+            totalLength: 0
+          });
+        }
+
+        const entry = specMap.get(groupKey);
+        if (!entry.depoStats[depoVal]) {
+          entry.depoStats[depoVal] = { seg: 0, length: 0 };
+        }
+        entry.depoStats[depoVal].seg += 1;
+        entry.depoStats[depoVal].length += lenM;
+        entry.totalSeg += 1;
+        entry.totalLength += lenM;
+      });
+
+      const depos = Array.from(depoSet).sort((a, b) => a.localeCompare(b));
+      const recapRows = Array.from(specMap.values()).sort((a, b) =>
+        a.manufacturer.localeCompare(b.manufacturer, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.cableType.localeCompare(b.cableType, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.armoring.localeCompare(b.armoring, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.coreType.localeCompare(b.coreType, undefined, { numeric: true, sensitivity: 'base' }) ||
+        a.coreCount.localeCompare(b.coreCount, undefined, { numeric: true, sensitivity: 'base' })
+      );
+
+      _lastCableStatusRecapState[targetStatus] = { rows: recapRows, depos };
+      renderCableStatusRecapFilter(targetStatus);
+    }
+
+    function renderCableStatusRecapFilter(targetStatus) {
+      const prefix = `cable-${targetStatus}-recap`;
+      const thead = document.getElementById(`${prefix}-head`);
+      const tbody = document.getElementById(`${prefix}-body`);
+      const tfoot = document.getElementById(`${prefix}-foot`);
+      const badge = document.getElementById(`${prefix}-badge`);
+      const searchInput = document.getElementById(`${prefix}-search`);
+      if (!thead || !tbody || !tfoot) return;
+
+      const isRemaining = targetStatus === 'remaining';
+      const theme = isRemaining
+        ? {
+            label: 'Remaining',
+            headBg: 'bg-amber-50/80 text-amber-800',
+            subHeadBg: 'bg-amber-50/60 text-amber-800',
+            cellSegBg: 'text-amber-700 bg-amber-50/30',
+            cellLenBg: 'text-amber-800 bg-amber-50/40',
+            footSegBg: 'text-amber-800 bg-amber-100/70',
+            footLenBg: 'text-amber-900 bg-amber-100/80'
+          }
+        : {
+            label: 'Scrap',
+            headBg: 'bg-rose-50/80 text-rose-800',
+            subHeadBg: 'bg-rose-50/60 text-rose-800',
+            cellSegBg: 'text-rose-700 bg-rose-50/30',
+            cellLenBg: 'text-rose-800 bg-rose-50/40',
+            footSegBg: 'text-rose-800 bg-rose-100/70',
+            footLenBg: 'text-rose-900 bg-rose-100/80'
+          };
+
+      const { rows, depos } = _lastCableStatusRecapState[targetStatus] || { rows: [], depos: [] };
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const visibleRows = q
+        ? rows.filter(r =>
+            r.manufacturer.toLowerCase().includes(q) ||
+            r.cableType.toLowerCase().includes(q) ||
+            r.armoring.toLowerCase().includes(q) ||
+            r.coreType.toLowerCase().includes(q) ||
+            r.coreCount.toLowerCase().includes(q)
+          )
+        : rows;
+
+      if (badge) {
+        badge.textContent = `${formatNum(visibleRows.length)} Spesifikasi`;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap border-r border-slate-200/80">No</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Manufacturer</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Cable Type</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Armoring</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">Core Type</th>
+          <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap text-center border-r border-slate-200"># Core</th>
+          ${depos.map(d => `
+            <th colspan="2" class="py-2 px-3 whitespace-nowrap text-center border-r border-slate-200 bg-slate-100/70 text-slate-700">${d}</th>
+          `).join('')}
+          <th colspan="2" class="py-2 px-3 whitespace-nowrap text-center ${theme.headBg}">Total ${theme.label}</th>
+        </tr>
+        <tr class="border-t border-slate-200">
+          ${depos.map(() => `
+            <th class="py-2 px-3 whitespace-nowrap text-right text-[10px]">Segmen</th>
+            <th class="py-2 px-3 whitespace-nowrap text-right text-[10px] border-r border-slate-200">Length (m)</th>
+          `).join('')}
+          <th class="py-2 px-3 whitespace-nowrap text-right text-[10px] ${theme.subHeadBg}">Segmen</th>
+          <th class="py-2 px-3 whitespace-nowrap text-right text-[10px] ${theme.subHeadBg}">Length (m)</th>
+        </tr>
+      `;
+
+      const totalCols = 8 + depos.length * 2;
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${totalCols}" class="py-8 text-center text-xs text-slate-400">
+              Tidak ada data Stok Kabel dengan <code class="bg-slate-100 px-1 rounded">cable_status = ${targetStatus}</code> untuk filter saat ini.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      const depoTotals = {};
+      depos.forEach(d => { depoTotals[d] = { seg: 0, length: 0 }; });
+      let grandSeg = 0;
+      let grandLength = 0;
+
+      tbody.innerHTML = visibleRows.map((item, idx) => {
+        grandSeg += item.totalSeg;
+        grandLength += item.totalLength;
+
+        const depoCells = depos.map(d => {
+          const st = item.depoStats[d] || { seg: 0, length: 0 };
+          depoTotals[d].seg += st.seg;
+          depoTotals[d].length += st.length;
+          return `
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono ${st.seg > 0 ? 'text-slate-700 font-medium' : 'text-slate-300'}">${st.seg > 0 ? formatNum(st.seg, 0) : '0'}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono border-r border-slate-100 ${st.length > 0 ? 'text-slate-800 font-semibold' : 'text-slate-300'}">${st.length > 0 ? formatNum(st.length, 0) : '0'}</td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-400 text-xs border-r border-slate-100">${idx + 1}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-800">${item.manufacturer}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${item.cableType}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${item.armoring}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-700">${item.coreType}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-center font-mono text-slate-700 border-r border-slate-200">${item.coreCount}</td>
+            ${depoCells}
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono font-semibold ${theme.cellSegBg}">${formatNum(item.totalSeg, 0)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-mono font-bold ${theme.cellLenBg}">${formatNum(item.totalLength, 0)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="6" class="py-3 px-3 whitespace-nowrap uppercase tracking-wider text-slate-700 border-r border-slate-300">
+            Total ${theme.label} (${formatNum(visibleRows.length)} Spesifikasi • ${formatNum(grandLength / 1000, 2)} km)
+          </td>
+          ${depos.map(d => `
+            <td class="py-3 px-3 whitespace-nowrap text-right font-mono text-slate-800">${formatNum(depoTotals[d].seg, 0)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-right font-mono text-slate-900 border-r border-slate-300">${formatNum(depoTotals[d].length, 0)}</td>
+          `).join('')}
+          <td class="py-3 px-3 whitespace-nowrap text-right font-mono font-bold ${theme.footSegBg}">${formatNum(grandSeg, 0)}</td>
+          <td class="py-3 px-3 whitespace-nowrap text-right font-mono font-bold ${theme.footLenBg}">${formatNum(grandLength, 0)}</td>
+        </tr>
+      `;
+    }
+
+    let _lastKitsRecapState = { rows: [], depos: [] };
+
+    function renderKitsPartDepoRecap(filteredData, { depoCol, qtyCol, cat1Col, cat2Col, itemNameCol, partCol }) {
+      const mod = modules.kits_stock;
+      const typeCol = mod.columns.find(c => c.toLowerCase().trim() === 'type')
+        || [cat1Col, cat2Col].find(c => c && c.toLowerCase().includes('type'))
+        || cat1Col
+        || '';
+      const activePartCol = partCol || mod.columns.find(c => c.toLowerCase().includes('part')) || '';
+      const activeItemCol = itemNameCol || mod.columns.find(c => c.toLowerCase().includes('item') || c.toLowerCase().includes('nama')) || '';
+
+      const depoSet = new Set();
+      const partMap = new Map();
+
+      filteredData.forEach(row => {
+        const typeVal = typeCol ? String(row[typeCol] ?? '').trim() : '';
+        if (!typeVal || typeVal === '-' || typeVal.toLowerCase() === 'null' || typeVal.toLowerCase() === 'none') {
+          return;
+        }
+
+        const partVal = activePartCol ? String(row[activePartCol] ?? '').trim() : '';
+        const itemVal = activeItemCol ? String(row[activeItemCol] ?? '').trim() : '';
+        const depoVal = (depoCol && row[depoCol]) ? String(row[depoCol]).trim() : 'Depo Utama';
+        const qtyVal = qtyCol ? (Number(row[qtyCol]) || 0) : 1;
+
+        depoSet.add(depoVal);
+
+        const groupKey = partVal || itemVal || 'Tanpa Part Number';
+        if (!partMap.has(groupKey)) {
+          partMap.set(groupKey, {
+            partNumber: partVal || '-',
+            itemName: itemVal || '-',
+            types: new Set([typeVal]),
+            depoQty: {},
+            totalQty: 0
+          });
+        }
+
+        const entry = partMap.get(groupKey);
+        entry.types.add(typeVal);
+        if (entry.itemName === '-' && itemVal) entry.itemName = itemVal;
+        entry.depoQty[depoVal] = (entry.depoQty[depoVal] || 0) + qtyVal;
+        entry.totalQty += qtyVal;
+      });
+
+      const depos = Array.from(depoSet).sort((a, b) => a.localeCompare(b));
+      const recapRows = Array.from(partMap.values())
+        .map(item => ({
+          ...item,
+          typeLabel: Array.from(item.types).sort((a, b) => a.localeCompare(b)).join(', ')
+        }))
+        .sort((a, b) =>
+          a.typeLabel.localeCompare(b.typeLabel, undefined, { numeric: true, sensitivity: 'base' }) ||
+          a.partNumber.localeCompare(b.partNumber, undefined, { numeric: true, sensitivity: 'base' })
+        );
+
+      _lastKitsRecapState = { rows: recapRows, depos };
+      renderKitsPartRecapFilter();
+    }
+
+    function renderKitsPartRecapFilter() {
+      const thead = document.getElementById('kits-recap-head');
+      const tbody = document.getElementById('kits-recap-body');
+      const tfoot = document.getElementById('kits-recap-foot');
+      const badge = document.getElementById('kits-recap-badge');
+      const searchInput = document.getElementById('kits-recap-search');
+      if (!thead || !tbody || !tfoot) return;
+
+      const { rows, depos } = _lastKitsRecapState;
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const visibleRows = q
+        ? rows.filter(r =>
+            r.partNumber.toLowerCase().includes(q) ||
+            r.itemName.toLowerCase().includes(q) ||
+            r.typeLabel.toLowerCase().includes(q)
+          )
+        : rows;
+
+      if (badge) {
+        badge.textContent = `${formatNum(visibleRows.length)} Part Number`;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-3.5 whitespace-nowrap">No</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Part Number</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Item Name</th>
+          <th class="py-3 px-3.5 whitespace-nowrap">Type</th>
+          ${depos.map(d => `<th class="py-3 px-3.5 whitespace-nowrap text-right">${d}</th>`).join('')}
+          <th class="py-3 px-3.5 whitespace-nowrap text-right bg-emerald-50/70 text-emerald-800">Total Unit</th>
+        </tr>
+      `;
+
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${5 + depos.length}" class="py-8 text-center text-xs text-slate-400">
+              Tidak ada data Part Number dengan kolom <code class="bg-slate-100 px-1 rounded">type</code> terisi untuk filter saat ini.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      const depoTotals = {};
+      depos.forEach(d => { depoTotals[d] = 0; });
+      let grandTotal = 0;
+
+      tbody.innerHTML = visibleRows.map((item, idx) => {
+        grandTotal += item.totalQty;
+        const depoCells = depos.map(d => {
+          const val = item.depoQty[d] || 0;
+          depoTotals[d] += val;
+          return `<td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono ${val > 0 ? 'text-slate-800 font-medium' : 'text-slate-300'}">${val > 0 ? formatNum(val, 0) : '0'}</td>`;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-slate-400 text-xs">${idx + 1}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap font-semibold text-slate-800">${item.partNumber}</td>
+            <td class="py-2.5 px-3.5 max-w-[260px] truncate text-slate-700" title="${item.itemName.replace(/"/g, '&quot;')}">${item.itemName}</td>
+            <td class="py-2.5 px-3.5 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                ${item.typeLabel}
+              </span>
+            </td>
+            ${depoCells}
+            <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono font-bold text-emerald-700 bg-emerald-50/40">
+              ${formatNum(item.totalQty, 0)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-3.5 whitespace-nowrap uppercase tracking-wider text-slate-700">
+            Total Keseluruhan (${formatNum(visibleRows.length)} Part Number)
+          </td>
+          ${depos.map(d => `<td class="py-3 px-3.5 whitespace-nowrap text-right font-mono text-slate-900">${formatNum(depoTotals[d], 0)}</td>`).join('')}
+          <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono font-bold text-emerald-800 bg-emerald-100/70">
+            ${formatNum(grandTotal, 0)}
+          </td>
+        </tr>
+      `;
     }
 
     function renderInventoryCharts({ primaryList, mfgList, cat1List, cat2List, cat3List, tankByDepo = [], unitLabel = 'km', decimals = 2, primaryColor = '#0d9488', secondaryColor = '#0284c7' }) {
@@ -3030,6 +4102,7 @@
       const { dateCol, approveCol, jenisCol, qtyCol, statusCol } = mod.schema;
       const isCableType = activeModule === 'cable' || activeModule === 'stock';
       const unitLabel = isCableType ? 'm' : 'unit';
+      const noteCol = cols.find(c => c.toLowerCase().trim() === 'note' || c.toLowerCase().includes('note'));
 
       if (cols.length === 0) {
         thead.innerHTML = '';
@@ -3051,7 +4124,7 @@
           ${cols.map(col => `
             <th
               onclick="handleSortColumn('${col.replace(/'/g, "\\'")}')"
-              class="py-3.5 px-3.5 cursor-pointer hover:text-slate-800 select-none whitespace-nowrap ${(col === qtyCol || col === 'Lama Order') ? 'text-right' : ''}"
+              class="py-3.5 px-3.5 cursor-pointer hover:text-slate-800 select-none whitespace-nowrap ${col === qtyCol ? 'text-right' : ''}"
             >
               <span class="inline-flex items-center gap-1">
                 ${formatHeaderLabel(col)} <i class="fa-solid fa-sort text-slate-400"></i>
@@ -3083,12 +4156,37 @@
       } else {
         paginatedRows.forEach(row => {
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50/90 transition-colors';
+          const noteVal = noteCol ? String(row[noteCol] ?? '').trim() : '';
+          const isObsoleteKit = activeModule === 'kits_stock' && /^obsolete\s+kit/i.test(noteVal);
+          tr.className = isObsoleteKit
+            ? 'bg-amber-100/80 hover:bg-amber-200/70 transition-colors'
+            : 'hover:bg-slate-50/90 transition-colors';
 
           tr.innerHTML = cols.map(col => {
             const val = row[col];
-            if ((dateCol && col === dateCol) || (approveCol && col === approveCol)) {
+            if (dateCol && col === dateCol) {
               return `<td class="py-3 px-3.5 whitespace-nowrap font-medium text-slate-800">${formatDateID(val)}</td>`;
+            }
+            if (approveCol && col === approveCol) {
+              return `<td class="py-3 px-3.5 whitespace-nowrap text-slate-700">${formatDateID(val)}</td>`;
+            }
+            if (col === 'Lama Order') {
+              if (val === '' || val === null || val === undefined) {
+                return `<td class="py-3 px-3.5 whitespace-nowrap text-slate-400">-</td>`;
+              }
+              const days = Number(val);
+              const badgeCls = days <= 3
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : days <= 7
+                  ? 'bg-sky-50 text-sky-700 border-sky-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200';
+              return `
+                <td class="py-3 px-3.5 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeCls}">
+                    ${formatNum(days, 0)} hari
+                  </span>
+                </td>
+              `;
             }
             if (jenisCol && col === jenisCol) {
               const isIn = String(val || '').toLowerCase() !== 'outbound';
@@ -3113,24 +4211,6 @@
                 <td class="py-3 px-3.5 whitespace-nowrap">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusCls}">
                     ${val}
-                  </span>
-                </td>
-              `;
-            }
-            if (col === 'Lama Order') {
-              if (val === '' || val === null || val === undefined) {
-                return `<td class="py-3 px-3.5 whitespace-nowrap text-right text-slate-400">-</td>`;
-              }
-              const daysVal = Number(val) || 0;
-              const badgeCls = daysVal <= 3
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : daysVal <= 7
-                  ? 'bg-sky-50 text-sky-700 border-sky-200'
-                  : 'bg-amber-50 text-amber-700 border-amber-200';
-              return `
-                <td class="py-3 px-3.5 whitespace-nowrap text-right">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeCls}">
-                    ${formatNum(daysVal, 0)} hari
                   </span>
                 </td>
               `;
