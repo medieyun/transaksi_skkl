@@ -1619,15 +1619,13 @@
         partNumWrapper.classList.add('hidden');
       } else if (isKitsStock) {
         const cat1Label = cat1Col ? formatHeaderLabel(cat1Col) : 'Kategori Kits';
-        const cat2Label = cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe / Spesifikasi';
         yearWrapper.classList.remove('hidden');
-        jenisWrapper.classList.remove('hidden');
+        jenisWrapper.classList.add('hidden');
         mfgWrapper.classList.remove('hidden');
         document.getElementById('primary-filter-header').innerHTML = `<i class="fa-solid fa-filter ${accentText}"></i><span>Filter ${cat1Label}</span>`;
         document.getElementById('popover-filter-title').textContent = `Pilih ${cat1Label}`;
         document.getElementById('btn-select-all-years').textContent = 'Semua Kategori';
-        document.getElementById('label-filter-dim1').textContent = cat2Label;
-        secondaryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5';
+        secondaryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5';
         coreWrapper.classList.add('hidden');
         statusWrapper.classList.add('hidden');
         tankInnerWrapper.classList.add('hidden');
@@ -1873,17 +1871,7 @@
         });
         tankOuterSelect.value = tankOuterOptions.includes(mod.selectedTankOuter) ? mod.selectedTankOuter : 'ALL';
       } else if (isKitsStock) {
-        const dim1Options = cat2Col
-          ? Array.from(new Set(mod.data.map(r => r[cat2Col]).filter(Boolean))).sort()
-          : [];
-        jenisSelect.innerHTML = `<option value="ALL">Semua ${cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe'}</option>`;
-        dim1Options.forEach(a => {
-          const opt = document.createElement('option');
-          opt.value = a;
-          opt.textContent = a;
-          jenisSelect.appendChild(opt);
-        });
-        jenisSelect.value = dim1Options.includes(mod.selectedJenis) ? mod.selectedJenis : 'ALL';
+        mod.selectedJenis = 'ALL';
 
         // Multiple Choice: Item Name
         const activeItemCol = itemNameCol || cat3Col;
