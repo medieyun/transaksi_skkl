@@ -566,6 +566,21 @@
               <!-- Stacked column chart terpisah per Lokasi Depo dirender dinamis -->
             </div>
           </div>
+
+          <div id="rack-occupancy-card" class="hidden lg:col-span-12 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-800">Okupansi Rack / Position Penyimpanan Kits per Lokasi Depo</h2>
+                <p class="text-xs text-slate-500">Perbandingan total <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Quantity (unit)</code> dan <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-semibold">Weight (KG)</code> berdasarkan posisi rack pada masing-masing lokasi depo</p>
+              </div>
+              <span id="badge-rack-count" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 self-start">
+                0 Depo • 0 Rack
+              </span>
+            </div>
+            <div id="rack-depo-charts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Chart okupansi rack per Lokasi Depo dirender dinamis -->
+            </div>
+          </div>
         </div>
 
         <!-- RINGKASAN LOKASI DEPO -->
@@ -1095,8 +1110,8 @@
         selectedDepo: 'ALL',
         selectedMfg: 'ALL',
         searchQuery: '',
-        sortKey: 'qty',
-        sortDirection: 'desc',
+        sortKey: 'lokasi depo',
+        sortDirection: 'asc',
         currentPage: 1,
         rowsPerPage: 15
       }
@@ -1419,6 +1434,9 @@
           if (moduleKey === 'stock') {
             mod.sortKey = schema.tankLevelCol || schema.qtyCol || headers[0];
             mod.sortDirection = schema.tankLevelCol ? 'asc' : 'desc';
+          } else if (moduleKey === 'kits_stock') {
+            mod.sortKey = schema.depoCol || headers[0];
+            mod.sortDirection = 'asc';
           } else {
             mod.sortKey = schema.dateCol || schema.qtyCol || headers[0];
           }
@@ -2183,6 +2201,7 @@
       const emptyEl = document.getElementById('dashboard-empty');
       const contentEl = document.getElementById('dashboard-content');
       const tankCardEl = document.getElementById('tank-occupancy-card');
+      const rackCardEl = document.getElementById('rack-occupancy-card');
       const cableTxRecapCardEl = document.getElementById('cable-tx-spec-recap-card');
       const kitsTxRecapCardEl = document.getElementById('kits-tx-part-recap-card');
       const cableSpareRecapCardEl = document.getElementById('cable-spare-depo-recap-card');
@@ -2209,6 +2228,9 @@
       contentEl.classList.remove('hidden');
       if (tankCardEl) {
         tankCardEl.classList.toggle('hidden', activeModule !== 'stock');
+      }
+      if (rackCardEl) {
+        rackCardEl.classList.toggle('hidden', activeModule !== 'kits_stock');
       }
       if (cableTxRecapCardEl) {
         cableTxRecapCardEl.classList.toggle('hidden', activeModule !== 'cable');
@@ -2462,16 +2484,41 @@
       // =======================================================================
       if (activeModule === 'kits_stock') {
         let totalKitQty = 0;
+        let totalKitWeight = 0;
         const mfgMap = {};
         const cat1Map = {};
         const cat2Map = {};
         const cat3Map = {};
         const depoMap = {};
+        const rackMap = {};
         const activePartCol = partCol || cat3Col;
+        const posCol = mod.columns.find(c => {
+          const low = c.toLowerCase().trim();
+          return low === 'position' || low === 'rack' || low.includes('position') || low.includes('rack') || low.includes('posisi');
+        }) || '';
+        const weightCol = mod.columns.find(c => {
+          const low = c.toLowerCase().trim();
+          return low === 'weight (kg)' || low.includes('weight') || low.includes('berat');
+        }) || '';
+
+        const parseWeightKg = (rawVal) => {
+          if (rawVal === '' || rawVal === null || rawVal === undefined) return 0;
+          if (typeof rawVal === 'number') return isNaN(rawVal) ? 0 : rawVal;
+          let str = String(rawVal).trim().replace(/\s/g, '');
+          if (str.includes(',') && str.includes('.')) {
+            str = str.replace(/,/g, '');
+          } else if (str.includes(',') && !str.includes('.')) {
+            str = str.replace(',', '.');
+          }
+          const num = parseFloat(str);
+          return isNaN(num) ? 0 : num;
+        };
 
         filteredData.forEach(row => {
           const qty = qtyCol ? (Number(row[qtyCol]) || 0) : 1;
+          const weightKg = weightCol ? parseWeightKg(row[weightCol]) : 0;
           totalKitQty += qty;
+          totalKitWeight += weightKg;
 
           const mfg = (mfgCol && row[mfgCol]) ? String(row[mfgCol]) : 'Lainnya';
           mfgMap[mfg] = (mfgMap[mfg] || 0) + qty;
@@ -2485,10 +2532,29 @@
           const c3 = (activePartCol && row[activePartCol]) ? String(row[activePartCol]) : 'Tanpa Part Number';
           cat3Map[c3] = (cat3Map[c3] || 0) + qty;
 
-          const depo = (depoCol && row[depoCol]) ? String(row[depoCol]) : 'Depo Utama';
-          if (!depoMap[depo]) depoMap[depo] = { name: depo, totalQty: 0, count: 0 };
+          const depo = (depoCol && row[depoCol]) ? String(row[depoCol]).trim() : 'Depo Utama';
+          if (!depoMap[depo]) depoMap[depo] = { name: depo, totalQty: 0, totalWeight: 0, count: 0 };
           depoMap[depo].totalQty += qty;
+          depoMap[depo].totalWeight += weightKg;
           depoMap[depo].count++;
+
+          const rawPos = posCol && row[posCol] !== undefined ? String(row[posCol]).trim() : '';
+          const rackLabel = (!rawPos || rawPos === '-' || rawPos.toLowerCase() === 'null' || rawPos.toLowerCase() === 'none')
+            ? 'Unassigned'
+            : rawPos;
+
+          if (!rackMap[depo]) rackMap[depo] = {};
+          if (!rackMap[depo][rackLabel]) {
+            rackMap[depo][rackLabel] = {
+              rackLabel,
+              qty: 0,
+              weightKg: 0,
+              itemCount: 0
+            };
+          }
+          rackMap[depo][rackLabel].qty += qty;
+          rackMap[depo][rackLabel].weightKg += weightKg;
+          rackMap[depo][rackLabel].itemCount += 1;
         });
 
         const uniqueCats = Object.keys(cat1Map).length;
@@ -2501,6 +2567,9 @@
         document.getElementById('period-badges').innerHTML = `
           <div class="bg-emerald-50/70 px-3 py-1.5 rounded-lg border border-emerald-200/80 text-emerald-900">
             <span>Variasi Kategori/Tipe: </span><strong>${uniqueCats} kategori</strong>
+          </div>
+          <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+            <span>Total Berat Stok: </span><strong class="text-slate-800">${formatNum(totalKitWeight, 2)} kg</strong>
           </div>
           <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
             <span>Total Pabrikan: </span><strong class="text-slate-800">${uniqueMfgs} manufacturer</strong>
@@ -2554,12 +2623,32 @@
         const cat2Sorted = Object.entries(cat2Map).sort((a, b) => b[1] - a[1]).slice(0, 12);
         const cat3Sorted = Object.entries(cat3Map).sort((a, b) => b[1] - a[1]).slice(0, 15);
 
+        const rackByDepo = Object.entries(rackMap)
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([depoName, racksObj]) => {
+            const racks = Object.values(racksObj).sort((a, b) => {
+              if (a.rackLabel === 'Unassigned') return 1;
+              if (b.rackLabel === 'Unassigned') return -1;
+              return a.rackLabel.localeCompare(b.rackLabel, undefined, { numeric: true, sensitivity: 'base' });
+            });
+            const totalQty = racks.reduce((sum, r) => sum + r.qty, 0);
+            const totalWeightKg = racks.reduce((sum, r) => sum + r.weightKg, 0);
+            return { depoName, racks, totalQty, totalWeightKg };
+          });
+
+        const totalRackCount = rackByDepo.reduce((sum, d) => sum + d.racks.length, 0);
+        const badgeRackEl = document.getElementById('badge-rack-count');
+        if (badgeRackEl) {
+          badgeRackEl.textContent = `${rackByDepo.length} Depo • ${totalRackCount} Rack`;
+        }
+
         renderInventoryCharts({
           primaryList: cat1Sorted,
           mfgList: mfgSorted,
           cat1List: cat1Sorted.slice(0, 10),
           cat2List: cat2Sorted,
           cat3List: cat3Sorted,
+          rackByDepo,
           unitLabel: 'unit',
           decimals: 0,
           primaryColor: '#10b981',
@@ -2589,11 +2678,12 @@
               <div class="text-right">
                 <span class="text-[11px] text-slate-400 block">Total Stok Kits</span>
                 <span class="font-bold text-slate-800 text-sm">${formatNum(depo.totalQty, 0)} unit</span>
+                <span class="text-[11px] font-medium text-slate-500 block">${formatNum(depo.totalWeight, 2)} kg</span>
               </div>
             </div>
             <div class="space-y-1">
               <div class="flex justify-between text-xs font-medium">
-                <span class="text-emerald-700">${formatNum(depo.totalQty, 0)} unit/set</span>
+                <span class="text-emerald-700">${formatNum(depo.totalQty, 0)} unit • ${formatNum(depo.totalWeight, 2)} kg</span>
                 <span class="text-slate-600">${pct}% dari total stok</span>
               </div>
               <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
@@ -3674,7 +3764,7 @@
       `;
     }
 
-    function renderInventoryCharts({ primaryList, mfgList, cat1List, cat2List, cat3List, tankByDepo = [], unitLabel = 'km', decimals = 2, primaryColor = '#0d9488', secondaryColor = '#0284c7' }) {
+    function renderInventoryCharts({ primaryList, mfgList, cat1List, cat2List, cat3List, tankByDepo = [], rackByDepo = [], unitLabel = 'km', decimals = 2, primaryColor = '#0d9488', secondaryColor = '#0284c7' }) {
       Chart.defaults.font.family = "'Inter', sans-serif";
       Chart.defaults.color = '#64748b';
 
@@ -3923,14 +4013,155 @@
           });
         }
       }
+
+      if (chartInstances.rackList && Array.isArray(chartInstances.rackList)) {
+        chartInstances.rackList.forEach(inst => inst.destroy());
+      }
+      chartInstances.rackList = [];
+
+      const rackGrid = document.getElementById('rack-depo-charts-grid');
+      if (rackGrid) {
+        rackGrid.innerHTML = '';
+        if (rackByDepo.length === 0) {
+          rackGrid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">Tidak ada data rack / position untuk filter saat ini.</div>`;
+        } else {
+          rackGrid.className = rackByDepo.length === 1
+            ? 'grid grid-cols-1 gap-5'
+            : 'grid grid-cols-1 lg:grid-cols-2 gap-5';
+
+          rackByDepo.forEach((depoGroup, idx) => {
+            const isBatam = depoGroup.depoName.toLowerCase().includes('batam');
+            const dotColor = isBatam ? '#10b981' : '#059669';
+            const badgeBg = isBatam ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-teal-50 text-teal-700 border-teal-200';
+            const qtyBarColor = isBatam ? '#10b981' : '#0d9488';
+            const weightBarColor = '#f59e0b';
+
+            const card = document.createElement('div');
+            card.className = 'p-4 rounded-xl border border-slate-200/90 bg-slate-50/40 flex flex-col';
+            card.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${dotColor}"></span>
+                  <h3 class="text-sm font-bold text-slate-800">${depoGroup.depoName}</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeBg}">
+                    Qty: ${formatNum(depoGroup.totalQty, 0)} unit
+                  </span>
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
+                    Weight: ${formatNum(depoGroup.totalWeightKg, 2)} kg
+                  </span>
+                </div>
+              </div>
+              <div class="relative h-80 w-full">
+                <canvas id="chartRackDepo_${idx}"></canvas>
+              </div>
+            `;
+            rackGrid.appendChild(card);
+
+            const canvasEl = document.getElementById(`chartRackDepo_${idx}`);
+            const chartInst = new Chart(canvasEl, {
+              type: 'bar',
+              data: {
+                labels: depoGroup.racks.map(r => r.rackLabel),
+                datasets: [
+                  {
+                    label: 'Quantity (unit)',
+                    data: depoGroup.racks.map(r => Number(r.qty.toFixed(0))),
+                    backgroundColor: qtyBarColor,
+                    borderRadius: 4,
+                    yAxisID: 'y',
+                    maxBarThickness: 32
+                  },
+                  {
+                    label: 'Weight (KG)',
+                    data: depoGroup.racks.map(r => Number(r.weightKg.toFixed(2))),
+                    backgroundColor: weightBarColor,
+                    borderRadius: 4,
+                    yAxisID: 'y1',
+                    maxBarThickness: 32
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                  legend: {
+                    display: true,
+                    position: 'top',
+                    labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } }
+                  },
+                  tooltip: {
+                    callbacks: {
+                      title: items => {
+                        if (!items || items.length === 0) return '';
+                        const rackItem = depoGroup.racks[items[0].dataIndex];
+                        return `Rack / Position: ${rackItem.rackLabel} (${rackItem.itemCount} baris item)`;
+                      },
+                      label: ctx => {
+                        if (ctx.datasetIndex === 0) {
+                          const valQty = ctx.parsed.y || 0;
+                          const pctQty = depoGroup.totalQty > 0 ? ((valQty / depoGroup.totalQty) * 100).toFixed(1) : '0.0';
+                          return `Quantity: ${formatNum(valQty, 0)} unit (${pctQty}%)`;
+                        } else {
+                          const valKg = ctx.parsed.y || 0;
+                          const pctKg = depoGroup.totalWeightKg > 0 ? ((valKg / depoGroup.totalWeightKg) * 100).toFixed(1) : '0.0';
+                          return `Weight: ${formatNum(valKg, 2)} kg (${pctKg}%)`;
+                        }
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  y: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    title: { display: true, text: 'Quantity (unit)', font: { size: 11 }, color: '#059669' },
+                    ticks: {
+                      font: { size: 11 },
+                      color: '#059669',
+                      callback: val => formatNum(val, 0)
+                    }
+                  },
+                  y1: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: 'Weight (KG)', font: { size: 11 }, color: '#d97706' },
+                    ticks: {
+                      font: { size: 11 },
+                      color: '#d97706',
+                      callback: val => `${formatNum(val, 0)} kg`
+                    }
+                  },
+                  x: {
+                    grid: { display: false },
+                    ticks: {
+                      color: '#334155',
+                      font: { size: 11, weight: '600' },
+                      autoSkip: false,
+                      maxRotation: 45,
+                      minRotation: 0
+                    }
+                  }
+                }
+              }
+            });
+
+            chartInstances.rackList.push(chartInst);
+          });
+        }
+      }
     }
 
     function updateCharts({ trendLabels, trendIn, trendOut, mfgList, cat1List, cat2List, cat3List, unitChart, decimals, isCable }) {
       Chart.defaults.font.family = "'Inter', sans-serif";
       Chart.defaults.color = '#64748b';
-
-      const mfgPrimary = isCable ? '#0ea5e9' : '#4f46e5';
-      const mfgSecondary = isCable ? '#6366f1' : '#0ea5e9';
 
       if (chartInstances.trend) chartInstances.trend.destroy();
       chartInstances.trend = new Chart(document.getElementById('chartTrend'), {
@@ -3942,20 +4173,20 @@
               label: `Inbound (${unitChart})`,
               data: trendIn,
               borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.16)',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
               borderWidth: 2.5,
-              fill: true,
               tension: 0.35,
+              fill: true,
               pointRadius: 3
             },
             {
               label: `Outbound (${unitChart})`,
               data: trendOut,
               borderColor: '#f59e0b',
-              backgroundColor: 'rgba(245, 158, 11, 0.16)',
+              backgroundColor: 'rgba(245, 158, 11, 0.08)',
               borderWidth: 2.5,
-              fill: true,
               tension: 0.35,
+              fill: true,
               pointRadius: 3
             }
           ]
@@ -3965,7 +4196,7 @@
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
             tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.y, decimals)} ${unitChart}` } }
           },
           scales: {
@@ -3979,10 +4210,10 @@
       chartInstances.mfg = new Chart(document.getElementById('chartManufacturer'), {
         type: 'bar',
         data: {
-          labels: mfgList.map(d => d.name),
+          labels: mfgList.map(m => m.name),
           datasets: [
-            { label: `Inbound (${unitChart})`, data: mfgList.map(d => Number(d.inbound.toFixed(decimals))), backgroundColor: mfgPrimary, borderRadius: 4 },
-            { label: `Outbound (${unitChart})`, data: mfgList.map(d => Number(d.outbound.toFixed(decimals))), backgroundColor: mfgSecondary, borderRadius: 4 }
+            { label: 'Inbound', data: mfgList.map(m => Number(m.inbound.toFixed(decimals))), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Outbound', data: mfgList.map(m => Number(m.outbound.toFixed(decimals))), backgroundColor: '#f59e0b', borderRadius: 4 }
           ]
         },
         options: {
@@ -3990,7 +4221,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
             tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.x, decimals)} ${unitChart}` } }
           },
           scales: {
@@ -4004,9 +4235,9 @@
       chartInstances.cat1 = new Chart(document.getElementById('chartCat1'), {
         type: 'doughnut',
         data: {
-          labels: cat1List.map(d => d[0]),
+          labels: cat1List.map(c => c[0]),
           datasets: [{
-            data: cat1List.map(d => Number(d[1].toFixed(decimals))),
+            data: cat1List.map(c => Number(c[1].toFixed(decimals))),
             backgroundColor: CHART_COLORS,
             borderWidth: 2,
             borderColor: '#ffffff'
@@ -4027,17 +4258,17 @@
       chartInstances.cat2 = new Chart(document.getElementById('chartCat2'), {
         type: 'bar',
         data: {
-          labels: cat2List.map(d => d.name),
+          labels: cat2List.map(a => a.name),
           datasets: [
-            { label: `Inbound (${unitChart})`, data: cat2List.map(d => Number(d.inbound.toFixed(decimals))), backgroundColor: '#10b981', borderRadius: 4 },
-            { label: `Outbound (${unitChart})`, data: cat2List.map(d => Number(d.outbound.toFixed(decimals))), backgroundColor: '#f59e0b', borderRadius: 4 }
+            { label: 'Inbound', data: cat2List.map(a => Number(a.inbound.toFixed(decimals))), backgroundColor: isCable ? '#0284c7' : '#4f46e5', borderRadius: 4 },
+            { label: 'Outbound', data: cat2List.map(a => Number(a.outbound.toFixed(decimals))), backgroundColor: '#94a3b8', borderRadius: 4 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
             tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.y, decimals)} ${unitChart}` } }
           },
           scales: {
@@ -4051,10 +4282,10 @@
       chartInstances.cat3 = new Chart(document.getElementById('chartCat3'), {
         type: 'bar',
         data: {
-          labels: cat3List.map(d => d.name),
+          labels: cat3List.map(c => c.name),
           datasets: [
-            { label: `Inbound (${unitChart})`, data: cat3List.map(d => Number(d.inbound.toFixed(decimals))), backgroundColor: '#10b981', borderRadius: 4 },
-            { label: `Outbound (${unitChart})`, data: cat3List.map(d => Number(d.outbound.toFixed(decimals))), backgroundColor: '#f59e0b', borderRadius: 4 }
+            { label: 'Inbound', data: cat3List.map(c => Number(c.inbound.toFixed(decimals))), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Outbound', data: cat3List.map(c => Number(c.outbound.toFixed(decimals))), backgroundColor: '#f59e0b', borderRadius: 4 }
           ]
         },
         options: {
@@ -4062,7 +4293,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 12 } } },
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
             tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatNum(ctx.parsed.x, decimals)} ${unitChart}` } }
           },
           scales: {
@@ -4074,41 +4305,85 @@
     }
 
     // =========================================================================
-    // 6. RENDER TABEL DATA DINAMIS, TOTAL SUMMARY & EKSPOR CSV
+    // 6. TABEL DATA INTERAKTIF, SORTING, PENCARIAN & EKSPOR CSV
     // =========================================================================
+    function getDisplayColumns(mod) {
+      if (!mod || !Array.isArray(mod.columns)) return [];
+      const cols = [...mod.columns];
+
+      if (mod.id === 'kits_stock') {
+        const weightIdx = cols.findIndex(c => {
+          const low = c.toLowerCase().trim();
+          return low === 'weight (kg)' || low.includes('weight') || low.includes('berat');
+        });
+        const qtyColName = mod.schema.qtyCol || cols.find(c => {
+          const low = c.toLowerCase().trim();
+          return low === 'qty' || low === 'quantity' || low === 'jumlah';
+        });
+
+        if (weightIdx !== -1 && qtyColName) {
+          const [weightColName] = cols.splice(weightIdx, 1);
+          const qtyIdx = cols.indexOf(qtyColName);
+          if (qtyIdx !== -1) {
+            cols.splice(qtyIdx + 1, 0, weightColName);
+          } else {
+            cols.push(weightColName);
+          }
+        }
+      }
+
+      return cols;
+    }
+
     function getProcessedTableData(filteredData) {
       const mod = modules[activeModule];
-      let rows = [...filteredData];
+      const q = mod.searchQuery.trim().toLowerCase();
+      let list = filteredData;
 
-      if (mod.searchQuery && mod.searchQuery.trim() !== '') {
-        const q = mod.searchQuery.toLowerCase();
-        rows = rows.filter(r =>
-          mod.columns.some(col => String(r[col] ?? '').toLowerCase().includes(q))
+      if (q) {
+        list = list.filter(row =>
+          mod.columns.some(col => String(row[col] ?? '').toLowerCase().includes(q))
         );
       }
 
       if (mod.sortKey) {
-        rows.sort((a, b) => {
-          let valA = a[mod.sortKey];
-          let valB = b[mod.sortKey];
-          if (valA === null || valA === undefined || valA === '') return 1;
-          if (valB === null || valB === undefined || valB === '') return -1;
+        const posCol = mod.id === 'kits_stock'
+          ? (mod.columns.find(c => {
+              const low = c.toLowerCase().trim();
+              return low === 'position' || low === 'rack' || low.includes('position') || low.includes('rack') || low.includes('posisi');
+            }) || '')
+          : '';
 
-          const numA = Number(valA);
-          const numB = Number(valB);
-          if (!isNaN(numA) && !isNaN(numB)) {
-            return mod.sortDirection === 'asc' ? numA - numB : numB - numA;
+        const compareCellValues = (valA, valB) => {
+          if (typeof valA === 'number' && typeof valB === 'number') {
+            return valA - valB;
+          }
+          const strA = String(valA ?? '').trim();
+          const strB = String(valB ?? '').trim();
+          if (strA === '' && strB === '') return 0;
+          if (strA === '') return 1;
+          if (strB === '') return -1;
+          return strA.localeCompare(strB, undefined, { numeric: true, sensitivity: 'base' });
+        };
+
+        list = [...list].sort((a, b) => {
+          const primaryCmp = compareCellValues(a[mod.sortKey], b[mod.sortKey]);
+          if (primaryCmp !== 0) {
+            return mod.sortDirection === 'asc' ? primaryCmp : -primaryCmp;
           }
 
-          valA = String(valA).toLowerCase();
-          valB = String(valB).toLowerCase();
-          if (valA < valB) return mod.sortDirection === 'asc' ? -1 : 1;
-          if (valA > valB) return mod.sortDirection === 'asc' ? 1 : -1;
+          if (mod.id === 'kits_stock' && mod.sortKey === mod.schema.depoCol && posCol) {
+            const secondaryCmp = compareCellValues(a[posCol], b[posCol]);
+            if (secondaryCmp !== 0) {
+              return mod.sortDirection === 'asc' ? secondaryCmp : -secondaryCmp;
+            }
+          }
+
           return 0;
         });
       }
 
-      return rows;
+      return list;
     }
 
     function renderTable(filteredData) {
@@ -4116,207 +4391,163 @@
       const thead = document.getElementById('table-head');
       const tbody = document.getElementById('table-body');
       const tfoot = document.getElementById('table-foot');
-      const cols = mod.columns;
-      const { dateCol, approveCol, jenisCol, qtyCol, statusCol } = mod.schema;
-      const isCableType = activeModule === 'cable' || activeModule === 'stock';
-      const unitLabel = isCableType ? 'm' : 'unit';
-      const noteCol = cols.find(c => c.toLowerCase().trim() === 'note' || c.toLowerCase().includes('note'));
+      const displayCols = getDisplayColumns(mod);
+      const { dateCol, approveCol, jenisCol, qtyCol } = mod.schema;
 
-      if (cols.length === 0) {
+      if (displayCols.length === 0) {
         thead.innerHTML = '';
         tfoot.innerHTML = '';
         tbody.innerHTML = `
           <tr>
             <td class="py-12 text-center text-slate-400">
-              Belum ada data yang dimuat untuk modul ini.
+              <p class="font-medium text-sm">Belum ada dataset untuk modul ini.</p>
+              <button type="button" onclick="switchTab('manage')" class="mt-2 text-xs text-sky-600 font-semibold hover:underline">
+                Unggah File CSV Manual
+              </button>
             </td>
           </tr>
         `;
-        document.getElementById('table-pagination-info').innerHTML =
-          `Menampilkan <strong>0</strong> dari <strong>0</strong> baris`;
+        document.getElementById('table-pagination-info').innerHTML = `Menampilkan <strong>0</strong> dari <strong>0</strong> baris`;
         return;
       }
 
+      const weightCol = mod.id === 'kits_stock'
+        ? (displayCols.find(c => {
+            const low = c.toLowerCase().trim();
+            return low === 'weight (kg)' || low.includes('weight') || low.includes('berat');
+          }) || '')
+        : '';
+
+      const parseNumericSafe = (val) => {
+        if (typeof val === 'number') return isNaN(val) ? 0 : val;
+        if (val === '' || val === null || val === undefined) return 0;
+        let str = String(val).trim().replace(/\s/g, '');
+        if (str.includes(',') && str.includes('.')) str = str.replace(/,/g, '');
+        else if (str.includes(',') && !str.includes('.')) str = str.replace(',', '.');
+        const num = parseFloat(str);
+        return isNaN(num) ? 0 : num;
+      };
+
       thead.innerHTML = `
         <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          ${cols.map(col => `
-            <th
-              onclick="handleSortColumn('${col.replace(/'/g, "\\'")}')"
-              class="py-3.5 px-3.5 cursor-pointer hover:text-slate-800 select-none whitespace-nowrap ${col === qtyCol ? 'text-right' : ''}"
-            >
-              <span class="inline-flex items-center gap-1">
-                ${formatHeaderLabel(col)} <i class="fa-solid fa-sort text-slate-400"></i>
-              </span>
-            </th>
-          `).join('')}
+          ${displayCols.map(col => {
+            const isQty = col === qtyCol;
+            const isWeight = col === weightCol;
+            const isLamaOrder = col === 'Lama Order';
+            const isRight = isQty || isWeight || isLamaOrder;
+            const isSorted = mod.sortKey === col;
+            const sortIcon = isSorted
+              ? (mod.sortDirection === 'asc' ? 'fa-sort-up text-sky-600' : 'fa-sort-down text-sky-600')
+              : 'fa-sort text-slate-300';
+            return `
+              <th onclick="handleSortColumn('${col.replace(/'/g, "\\'")}')" class="py-3.5 px-4 cursor-pointer hover:text-slate-800 whitespace-nowrap ${isRight ? 'text-right' : ''}">
+                ${formatHeaderLabel(col)} <i class="fa-solid ${sortIcon} ml-1"></i>
+              </th>
+            `;
+          }).join('')}
         </tr>
       `;
 
       const processed = getProcessedTableData(filteredData);
-      const totalPages = mod.rowsPerPage === -1 ? 1 : Math.max(1, Math.ceil(processed.length / mod.rowsPerPage));
+      const totalRows = processed.length;
+      const showAll = mod.rowsPerPage === -1;
+      const totalPages = showAll ? 1 : Math.max(1, Math.ceil(totalRows / mod.rowsPerPage));
+
       if (mod.currentPage > totalPages) mod.currentPage = totalPages;
 
-      const paginatedRows = mod.rowsPerPage === -1
-        ? processed
-        : processed.slice((mod.currentPage - 1) * mod.rowsPerPage, mod.currentPage * mod.rowsPerPage);
+      const startIdx = showAll ? 0 : (mod.currentPage - 1) * mod.rowsPerPage;
+      const endIdx = showAll ? totalRows : Math.min(startIdx + mod.rowsPerPage, totalRows);
+      const pageRows = processed.slice(startIdx, endIdx);
 
-      tbody.innerHTML = '';
-
-      if (paginatedRows.length === 0) {
-        tfoot.innerHTML = '';
+      if (pageRows.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="${cols.length}" class="py-12 text-center text-slate-400">
-              Tidak ada data yang sesuai dengan filter atau pencarian saat ini.
+            <td colspan="${displayCols.length}" class="py-12 text-center text-slate-400">
+              <i class="fa-solid fa-folder-open text-2xl mb-2 block"></i>
+              <p class="font-medium text-sm">Tidak ada data yang cocok dengan filter atau pencarian</p>
             </td>
           </tr>
         `;
+        tfoot.innerHTML = '';
       } else {
-        paginatedRows.forEach(row => {
-          const tr = document.createElement('tr');
-          const noteVal = noteCol ? String(row[noteCol] ?? '').trim() : '';
-          const isObsoleteKit = activeModule === 'kits_stock' && /^obsolete\s+kit/i.test(noteVal);
-          tr.className = isObsoleteKit
-            ? 'bg-amber-100/80 hover:bg-amber-200/70 transition-colors'
-            : 'hover:bg-slate-50/90 transition-colors';
-
-          tr.innerHTML = cols.map(col => {
-            const val = row[col];
-            if (dateCol && col === dateCol) {
-              return `<td class="py-3 px-3.5 whitespace-nowrap font-medium text-slate-800">${formatDateID(val)}</td>`;
-            }
-            if (approveCol && col === approveCol) {
-              return `<td class="py-3 px-3.5 whitespace-nowrap text-slate-700">${formatDateID(val)}</td>`;
-            }
-            if (col === 'Lama Order') {
-              if (val === '' || val === null || val === undefined) {
-                return `<td class="py-3 px-3.5 whitespace-nowrap text-slate-400">-</td>`;
-              }
-              const days = Number(val);
-              const badgeCls = days <= 3
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : days <= 7
-                  ? 'bg-sky-50 text-sky-700 border-sky-200'
-                  : 'bg-amber-50 text-amber-700 border-amber-200';
-              return `
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeCls}">
-                    ${formatNum(days, 0)} hari
-                  </span>
-                </td>
-              `;
-            }
-            if (jenisCol && col === jenisCol) {
-              const isIn = String(val || '').toLowerCase() !== 'outbound';
-              return `
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border capitalize ${
-                    isIn ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
-                  }">
-                    ${val || '-'}
-                  </span>
-                </td>
-              `;
-            }
-            if (statusCol && col === statusCol && val) {
-              const lowStatus = String(val).toLowerCase();
-              const statusCls = lowStatus.includes('good') || lowStatus.includes('ready') || lowStatus.includes('ok') || lowStatus.includes('avail')
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : lowStatus.includes('reserv') || lowStatus.includes('hold') || lowStatus.includes('book')
-                  ? 'bg-amber-50 text-amber-700 border-amber-200'
-                  : 'bg-slate-100 text-slate-700 border-slate-200';
-              return `
-                <td class="py-3 px-3.5 whitespace-nowrap">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusCls}">
-                    ${val}
-                  </span>
-                </td>
-              `;
-            }
-            if (qtyCol && col === qtyCol) {
-              const numVal = Number(val) || 0;
-              return `
-                <td class="py-3 px-3.5 whitespace-nowrap text-right font-mono font-semibold text-slate-900">
-                  ${formatNum(numVal, numVal % 1 !== 0 ? (isCableType ? 3 : 2) : 0)}
-                </td>
-              `;
-            }
-            return `<td class="py-3 px-3.5 whitespace-nowrap text-slate-700 max-w-[240px] truncate" title="${String(val ?? '-')}">${val !== '' && val !== null && val !== undefined ? val : '-'}</td>`;
-          }).join('');
-
-          tbody.appendChild(tr);
-        });
-
-        let totalAllQty = 0;
-        let inAllQty = 0;
-        let outAllQty = 0;
-
-        processed.forEach(r => {
-          const val = qtyCol ? (Number(r[qtyCol]) || 0) : 1;
-          totalAllQty += val;
-          if (mod.mode === 'transaction' && jenisCol) {
-            const isIn = String(r[jenisCol] || '').toLowerCase() !== 'outbound';
-            if (isIn) inAllQty += val;
-            else outAllQty += val;
-          }
-        });
-
-        const totalPageQty = paginatedRows.reduce((acc, r) => acc + (qtyCol ? (Number(r[qtyCol]) || 0) : 1), 0);
-        const qtyColIdx = qtyCol ? cols.indexOf(qtyCol) : -1;
-        const dec = isCableType ? 0 : (totalAllQty % 1 !== 0 ? 2 : 0);
-
-        const breakdownText = mod.mode === 'transaction'
-          ? `Inbound: ${formatNum(inAllQty, dec)} ${unitLabel} • Outbound: ${formatNum(outAllQty, dec)} ${unitLabel}`
-          : (isCableType ? `Setara ${formatNum(totalAllQty / 1000, 2)} km` : 'Total inventaris aktif');
-
-        if (qtyColIdx !== -1) {
-          const leftSpan = qtyColIdx;
-          const rightSpan = cols.length - qtyColIdx - 1;
-          tfoot.innerHTML = `
-            <tr class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
-              ${leftSpan > 0 ? `
-                <td colspan="${leftSpan}" class="py-3.5 px-3.5 whitespace-nowrap">
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span class="uppercase tracking-wider text-slate-700">
-                      TOTAL RINGKASAN (${formatNum(processed.length)} BARIS):
+        tbody.innerHTML = pageRows.map(row => `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            ${displayCols.map(col => {
+              const val = row[col] ?? '';
+              if (col === jenisCol) {
+                const isIn = String(val).toLowerCase() === 'inbound';
+                return `
+                  <td class="py-3 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                      isIn ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                    }">
+                      <i class="fa-solid ${isIn ? 'fa-arrow-down-left' : 'fa-arrow-up-right'} text-[10px]"></i>
+                      ${isIn ? 'Inbound' : 'Outbound'}
                     </span>
-                    <span class="font-medium text-slate-600">${breakdownText}</span>
-                  </div>
-                </td>
-              ` : ''}
-              <td class="py-3.5 px-3.5 whitespace-nowrap text-right font-mono text-slate-900">
-                <div>${formatNum(totalAllQty, dec)} ${unitLabel}</div>
-                ${mod.rowsPerPage !== -1 && processed.length > paginatedRows.length ? `
-                  <div class="text-[10px] font-medium text-slate-500">
-                    Hal. ini: ${formatNum(totalPageQty, dec)} ${unitLabel}
-                  </div>
-                ` : ''}
-              </td>
-              ${rightSpan > 0 ? `<td colspan="${rightSpan}" class="py-3.5 px-3.5"></td>` : ''}
-            </tr>
-          `;
-        } else {
-          tfoot.innerHTML = `
-            <tr class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
-              <td colspan="${cols.length}" class="py-3.5 px-3.5">
-                TOTAL RINGKASAN: ${formatNum(processed.length)} BARIS (${breakdownText})
-              </td>
-            </tr>
-          `;
-        }
+                  </td>
+                `;
+              }
+              if (col === qtyCol) {
+                return `<td class="py-3 px-4 whitespace-nowrap text-right font-mono font-semibold text-slate-900">${formatNum(Number(val) || 0, 0)}</td>`;
+              }
+              if (col === weightCol) {
+                const numW = parseNumericSafe(val);
+                const formattedW = val === '' || val === null || val === undefined ? '-' : formatNum(numW, 2);
+                return `<td class="py-3 px-4 whitespace-nowrap text-right font-mono font-medium text-slate-800">${formattedW}</td>`;
+              }
+              if (col === 'Lama Order') {
+                const hasDays = val !== '' && val !== null && val !== undefined && !isNaN(Number(val));
+                return `<td class="py-3 px-4 whitespace-nowrap text-right font-mono text-slate-700">${hasDays ? `${formatNum(Number(val), 0)} hr` : '-'}</td>`;
+              }
+              if (col === dateCol || col === approveCol) {
+                return `<td class="py-3 px-4 whitespace-nowrap font-medium text-slate-800">${val || '-'}</td>`;
+              }
+              return `<td class="py-3 px-4 whitespace-nowrap">${val !== '' ? val : '-'}</td>`;
+            }).join('')}
+          </tr>
+        `).join('');
+
+        let totalQtyAll = 0;
+        let totalWeightAll = 0;
+        processed.forEach(r => {
+          if (qtyCol) totalQtyAll += Number(r[qtyCol]) || 0;
+          if (weightCol) totalWeightAll += parseNumericSafe(r[weightCol]);
+        });
+
+        tfoot.innerHTML = `
+          <tr class="bg-slate-100/95 border-t-2 border-slate-300 text-xs font-bold text-slate-800">
+            ${displayCols.map((col, idx) => {
+              if (idx === 0) {
+                return `<td class="py-3 px-4 whitespace-nowrap uppercase tracking-wider text-slate-700">Total (${formatNum(totalRows)} baris)</td>`;
+              }
+              if (col === qtyCol) {
+                return `<td class="py-3 px-4 whitespace-nowrap text-right font-mono text-slate-900">${formatNum(totalQtyAll, 0)}</td>`;
+              }
+              if (col === weightCol) {
+                return `<td class="py-3 px-4 whitespace-nowrap text-right font-mono text-slate-900">${formatNum(totalWeightAll, 2)}</td>`;
+              }
+              return `<td class="py-3 px-4"></td>`;
+            }).join('')}
+          </tr>
+        `;
       }
 
-      document.getElementById('table-pagination-info').innerHTML =
-        `Menampilkan <strong>${paginatedRows.length}</strong> dari <strong>${processed.length}</strong> baris`;
+      document.getElementById('table-pagination-info').innerHTML = totalRows === 0
+        ? `Menampilkan <strong>0</strong> dari <strong>0</strong> baris`
+        : `Menampilkan <strong>${startIdx + 1}-${endIdx}</strong> dari <strong>${totalRows}</strong> baris`;
 
-      const pagControls = document.getElementById('pagination-controls');
-      if (mod.rowsPerPage === -1) {
-        pagControls.classList.add('hidden');
+      const pageIndicator = document.getElementById('page-indicator');
+      const prevBtn = document.getElementById('btn-prev-page');
+      const nextBtn = document.getElementById('btn-next-page');
+
+      if (showAll) {
+        pageIndicator.textContent = 'Semua';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
       } else {
-        pagControls.classList.remove('hidden');
-        document.getElementById('page-indicator').textContent = `${mod.currentPage} / ${totalPages}`;
-        document.getElementById('btn-prev-page').disabled = mod.currentPage <= 1;
-        document.getElementById('btn-next-page').disabled = mod.currentPage >= totalPages;
+        pageIndicator.textContent = `${mod.currentPage} / ${totalPages}`;
+        prevBtn.disabled = mod.currentPage <= 1;
+        nextBtn.disabled = mod.currentPage >= totalPages;
       }
     }
 
@@ -4334,12 +4565,12 @@
     function exportToCSV() {
       const mod = modules[activeModule];
       const processed = getProcessedTableData(getFilteredData());
-      if (processed.length === 0 || mod.columns.length === 0) {
+      const headers = getDisplayColumns(mod);
+      if (processed.length === 0 || headers.length === 0) {
         triggerToast('Tidak ada data untuk diekspor');
         return;
       }
 
-      const headers = mod.columns;
       const csvLines = [headers.join(',')];
 
       processed.forEach(r => {
@@ -4491,6 +4722,9 @@
               if (activeModule === 'stock') {
                 mod.sortKey = schema.tankLevelCol || schema.qtyCol || headers[0];
                 mod.sortDirection = schema.tankLevelCol ? 'asc' : 'desc';
+              } else if (activeModule === 'kits_stock') {
+                mod.sortKey = schema.depoCol || headers[0];
+                mod.sortDirection = 'asc';
               } else {
                 mod.sortKey = schema.dateCol || schema.qtyCol || headers[0];
               }
