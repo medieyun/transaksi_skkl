@@ -4519,12 +4519,10 @@
           }) || '')
         : '';
 
-      const noteCol = mod.id === 'kits_stock'
-        ? (displayCols.find(c => {
-            const low = c.toLowerCase().trim();
-            return low === 'note' || low === 'notes' || low.includes('note') || low.includes('catatan') || low.includes('keterangan');
-          }) || '')
-        : '';
+      const noteCol = displayCols.find(c => {
+        const low = c.toLowerCase().trim();
+        return low === 'note' || low === 'notes' || low.includes('note') || low.includes('catatan') || low.includes('keterangan');
+      }) || '';
 
       const parseNumericSafe = (val) => {
         if (typeof val === 'number') return isNaN(val) ? 0 : val;
@@ -4563,282 +4561,246 @@
 
       if (mod.currentPage > totalPages) mod.currentPage = totalPages;
       const startIdx = showAll ? 0 : (mod.currentPage - 1) * mod.rowsPerPage;
-      const endIdx = showAll ? totalRows : Math.min(startIdx + mod.rowsPerPage, totalRows);
-      const pageRows = processed.slice(startIdx, endIdx);
+      const pageItems = showAll ? processed : processed.slice(startIdx, startIdx + mod.rowsPerPage);
 
-      const paginationControls = document.getElementById('pagination-controls');
-      if (paginationControls) {
-        paginationControls.classList.toggle('hidden', showAll);
-      }
-
-      document.getElementById('table-pagination-info').innerHTML = totalRows === 0
-        ? `Menampilkan <strong>0</strong> dari <strong>0</strong> baris`
-        : showAll
-          ? `Menampilkan seluruh <strong>${formatNum(totalRows)}</strong> baris`
-          : `Menampilkan <strong>${startIdx + 1}-${endIdx}</strong> dari <strong>${formatNum(totalRows)}</strong> baris`;
-
-      document.getElementById('page-indicator').textContent = `${mod.currentPage} / ${totalPages}`;
-      document.getElementById('btn-prev-page').disabled = mod.currentPage <= 1;
-      document.getElementById('btn-next-page').disabled = mod.currentPage >= totalPages;
-
-      if (pageRows.length === 0) {
-        tfoot.innerHTML = '';
+      tbody.innerHTML = '';
+      if (pageItems.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="${displayCols.length}" class="py-12 text-center text-slate-400">
-              <i class="fa-solid fa-folder-open text-2xl mb-2 block text-slate-300"></i>
-              Tidak ada baris data yang cocok dengan kriteria filter.
+              <p class="font-medium text-sm">Tidak ada data yang cocok dengan filter saat ini</p>
+              <p class="text-xs mt-1">Coba ubah filter atau kata kunci pencarian.</p>
             </td>
           </tr>
         `;
-        return;
-      }
+      } else {
+        pageItems.forEach(row => {
+          const noteVal = noteCol ? String(row[noteCol] ?? '').trim().toLowerCase() : '';
+          const isObsoleteKit = noteVal.startsWith('obsolete kit');
+          const tr = document.createElement('tr');
+          tr.className = isObsoleteKit
+            ? 'bg-yellow-100/85 hover:bg-yellow-200/75 transition-colors'
+            : 'hover:bg-slate-50/90 transition-colors';
 
-      tbody.innerHTML = pageRows.map(row => `
-        <tr class="hover:bg-slate-50/90 transition-colors">
-          ${displayCols.map(col => {
-            const val = row[col];
+          tr.innerHTML = displayCols.map(col => {
+            const rawVal = row[col] !== undefined && row[col] !== null && row[col] !== '' ? row[col] : '-';
 
-            if (col === dateCol && mod.mode === 'transaction') {
-              return `<td class="num-cell font-medium text-slate-900">${formatDateID(val)}</td>`;
+            if (col === dateCol || (approveCol && col === approveCol)) {
+              return `<td class="num-cell font-medium text-slate-700">${formatDateID(rawVal)}</td>`;
             }
 
-            if (col === approveCol && mod.mode === 'transaction') {
-              return `<td class="num-cell font-medium text-slate-700">${val ? formatDateID(val) : '-'}</td>`;
-            }
-
-            if (col === 'Lama Order' && mod.mode === 'transaction') {
-              const hasDays = val !== '' && val !== null && val !== undefined && !isNaN(Number(val));
-              return `<td class="num-cell text-right font-mono font-semibold text-purple-700">${hasDays ? `${formatNum(Number(val), 0)} hari` : '-'}</td>`;
-            }
-
-            if (col === jenisCol && mod.mode === 'transaction') {
-              const isOut = String(val).toLowerCase().includes('out');
+            if (col === 'Lama Order') {
+              if (rawVal === '-' || rawVal === '' || rawVal === null || rawVal === undefined) {
+                return `<td class="num-cell text-right text-slate-400">-</td>`;
+              }
+              const days = Number(rawVal);
+              const badgeCls = days <= 3
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : days <= 14
+                  ? 'bg-sky-50 text-sky-700 border-sky-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200';
               return `
-                <td class="num-cell">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-                    isOut ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  }">
-                    <i class="fa-solid ${isOut ? 'fa-arrow-up' : 'fa-arrow-down'} text-[9px]"></i>
-                    ${isOut ? 'Outbound' : 'Inbound'}
+                <td class="num-cell text-right">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-md font-semibold border ${badgeCls}">
+                    ${formatNum(days, 0)} hr
                   </span>
                 </td>
               `;
+            }
+
+            if (col === jenisCol) {
+              const isIn = String(rawVal).toLowerCase() === 'inbound';
+              const badge = isIn
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Inbound</span>`
+                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Outbound</span>`;
+              return `<td>${badge}</td>`;
             }
 
             if (col === qtyCol) {
-              const numVal = Number(val) || 0;
+              const numVal = Number(rawVal) || 0;
               return `<td class="num-cell text-right font-mono font-semibold text-slate-800">${formatNum(numVal, 0)}</td>`;
             }
 
-            if (col === weightCol) {
-              const numW = parseNumericSafe(val);
-              return `<td class="num-cell text-right font-mono font-semibold text-amber-700">${val !== '' && val !== null && val !== undefined ? formatNum(numW, 2) : '-'}</td>`;
+            if (weightCol && col === weightCol) {
+              if (rawVal === '-' || rawVal === '' || rawVal === null || rawVal === undefined) {
+                return `<td class="num-cell text-right text-slate-400">-</td>`;
+              }
+              const wVal = parseNumericSafe(rawVal);
+              return `<td class="num-cell text-right font-mono font-medium text-slate-700">${formatNum(wVal, 2)}</td>`;
             }
 
-            if (col === mod.schema.statusCol && mod.mode === 'inventory') {
-              const lowStatus = String(val || '').toLowerCase();
-              const badgeCls = lowStatus.includes('spare') || lowStatus.includes('ready') || lowStatus.includes('good')
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : lowStatus.includes('damage') || lowStatus.includes('scrap') || lowStatus.includes('rusak')
-                  ? 'bg-rose-50 text-rose-700 border-rose-200'
-                  : 'bg-teal-50 text-teal-700 border-teal-200';
-              return `
-                <td>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">
-                    ${val || '-'}
-                  </span>
-                </td>
-              `;
+            const lowerCol = col.toLowerCase();
+            if (lowerCol.includes('wo') || lowerCol.includes('serial') || lowerCol.includes('part')) {
+              return `<td class="font-medium text-slate-700">${rawVal}</td>`;
             }
 
-            if (col === noteCol) {
-              const safeNote = String(val ?? '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-              return `<td class="min-w-[140px] max-w-[260px] text-slate-600">${safeNote || '-'}</td>`;
+            if (lowerCol.includes('status') && mod.mode === 'inventory') {
+              const isSpare = String(rawVal).toLowerCase().includes('spare') || String(rawVal).toLowerCase().includes('good') || String(rawVal).toLowerCase().includes('ok');
+              const stCls = isSpare ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+              return `<td><span class="inline-flex px-2 py-0.5 rounded-full font-semibold border whitespace-nowrap ${stCls}">${rawVal}</span></td>`;
             }
 
-            const strVal = String(val ?? '-');
-            const isLongText = strVal.length > 35;
-            return `<td class="${isLongText ? 'min-w-[130px] max-w-[240px]' : ''} text-slate-700">${strVal}</td>`;
-          }).join('')}
-        </tr>
-      `).join('');
+            return `<td class="text-slate-600" title="${String(rawVal).replace(/"/g, '&quot;')}">${rawVal}</td>`;
+          }).join('');
 
-      if (mod.id === 'kits_stock' && (qtyCol || weightCol)) {
-        const totalQtyAll = processed.reduce((sum, r) => sum + (qtyCol ? parseNumericSafe(r[qtyCol]) : 0), 0);
-        const totalWeightAll = processed.reduce((sum, r) => sum + (weightCol ? parseNumericSafe(r[weightCol]) : 0), 0);
-        const firstNumericIdx = displayCols.findIndex(c => c === qtyCol || c === weightCol);
-        const labelSpan = firstNumericIdx > 0 ? firstNumericIdx : 1;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Render Footer Ringkasan Akhir Baris Tabel
+      if (totalRows > 0 && displayCols.length > 0) {
+        const isCableMode = activeModule === 'cable' || activeModule === 'stock';
+        const isTransactionMode = mod.mode === 'transaction';
+
+        let totalQtyAll = 0;
+        let totalInboundAll = 0;
+        let totalOutboundAll = 0;
+        let totalWeightAll = 0;
+
+        processed.forEach(r => {
+          const qVal = qtyCol ? (Number(r[qtyCol]) || 0) : 0;
+          totalQtyAll += qVal;
+          if (weightCol) {
+            totalWeightAll += parseNumericSafe(r[weightCol]);
+          }
+          if (isTransactionMode && jenisCol) {
+            const jVal = String(r[jenisCol] || '').toLowerCase();
+            if (jVal.includes('out')) totalOutboundAll += qVal;
+            else totalInboundAll += qVal;
+          }
+        });
+
+        const unitText = isCableMode ? 'm' : 'unit';
+        const kmSubText = isCableMode ? ` (${formatNum(totalQtyAll / 1000, 2)} km)` : '';
+        const qtyColIdx = qtyCol ? displayCols.indexOf(qtyCol) : -1;
+        const weightColIdx = weightCol ? displayCols.indexOf(weightCol) : -1;
+
+        const breakdownBadge = isTransactionMode
+          ? `<span class="ml-2 inline-flex flex-wrap items-center gap-2 font-normal text-slate-600">
+              <span>•</span>
+              <span class="text-emerald-700 font-semibold">Inbound: ${formatNum(totalInboundAll, 0)} ${unitText}</span>
+              <span>|</span>
+              <span class="text-amber-700 font-semibold">Outbound: ${formatNum(totalOutboundAll, 0)} ${unitText}</span>
+            </span>`
+          : '';
+
+        const footerCells = displayCols.map((col, idx) => {
+          if (idx === 0) {
+            return `
+              <td class="whitespace-nowrap uppercase tracking-wider text-slate-700">
+                <i class="fa-solid fa-calculator mr-1.5 text-slate-500"></i>Total (${formatNum(totalRows)} Baris)${breakdownBadge}
+              </td>
+            `;
+          }
+          if (idx === qtyColIdx) {
+            return `
+              <td class="num-cell text-right font-mono text-slate-900">
+                ${formatNum(totalQtyAll, 0)} ${unitText}${kmSubText}
+              </td>
+            `;
+          }
+          if (weightColIdx !== -1 && idx === weightColIdx) {
+            return `
+              <td class="num-cell text-right font-mono text-slate-900">
+                ${formatNum(totalWeightAll, 2)} kg
+              </td>
+            `;
+          }
+          return `<td></td>`;
+        }).join('');
 
         tfoot.innerHTML = `
           <tr class="bg-slate-100/95 border-t-2 border-slate-300 font-bold text-slate-800">
-            ${displayCols.map((col, idx) => {
-              if (idx === 0) {
-                return `<td colspan="${labelSpan}" class="uppercase tracking-wider text-slate-700">Total Keseluruhan (${formatNum(totalRows)} Baris)</td>`;
-              }
-              if (idx < labelSpan) {
-                return '';
-              }
-              if (col === qtyCol) {
-                return `<td class="num-cell text-right font-mono text-emerald-700 bg-emerald-50/70">${formatNum(totalQtyAll, 0)} unit</td>`;
-              }
-              if (col === weightCol) {
-                return `<td class="num-cell text-right font-mono text-amber-800 bg-amber-50/70">${formatNum(totalWeightAll, 2)} kg</td>`;
-              }
-              return `<td></td>`;
-            }).join('')}
-          </tr>
-        `;
-      } else if (mod.id === 'stock' && qtyCol) {
-        const totalLengthAll = processed.reduce((sum, r) => sum + parseNumericSafe(r[qtyCol]), 0);
-        const qtyIdx = displayCols.indexOf(qtyCol);
-        const labelSpan = qtyIdx > 0 ? qtyIdx : 1;
-
-        tfoot.innerHTML = `
-          <tr class="bg-slate-100/95 border-t-2 border-slate-300 font-bold text-slate-800">
-            ${displayCols.map((col, idx) => {
-              if (idx === 0) {
-                return `<td colspan="${labelSpan}" class="uppercase tracking-wider text-slate-700">Total Keseluruhan (${formatNum(totalRows)} Segmen • ${formatNum(totalLengthAll / 1000, 2)} km)</td>`;
-              }
-              if (idx < labelSpan) {
-                return '';
-              }
-              if (col === qtyCol) {
-                return `<td class="num-cell text-right font-mono text-teal-800 bg-teal-50/70">${formatNum(totalLengthAll, 0)} m</td>`;
-              }
-              return `<td></td>`;
-            }).join('')}
-          </tr>
-        `;
-      } else if ((mod.id === 'cable' || mod.id === 'kits') && qtyCol) {
-        const isCableMod = mod.id === 'cable';
-        const totalQtyAll = processed.reduce((sum, r) => sum + parseNumericSafe(r[qtyCol]), 0);
-        const woSummary = computeWOCompletionStats(processed, dateCol, approveCol, mod.schema.woCol);
-        const qtyIdx = displayCols.indexOf(qtyCol);
-        const lamaIdx = displayCols.indexOf('Lama Order');
-        const firstSummaryIdx = [qtyIdx, lamaIdx].filter(i => i !== -1).sort((a, b) => a - b)[0];
-        const labelSpan = firstSummaryIdx > 0 ? firstSummaryIdx : 1;
-        const qtyUnit = isCableMod ? 'm' : 'unit';
-        const qtyBadgeCls = isCableMod ? 'text-sky-800 bg-sky-50/70' : 'text-indigo-800 bg-indigo-50/70';
-        const extraInfo = isCableMod ? ` • ${formatNum(totalQtyAll / 1000, 2)} km` : '';
-
-        tfoot.innerHTML = `
-          <tr class="bg-slate-100/95 border-t-2 border-slate-300 font-bold text-slate-800">
-            ${displayCols.map((col, idx) => {
-              if (idx === 0) {
-                return `<td colspan="${labelSpan}" class="uppercase tracking-wider text-slate-700">Total Keseluruhan (${formatNum(totalRows)} Transaksi${extraInfo})</td>`;
-              }
-              if (idx < labelSpan) {
-                return '';
-              }
-              if (col === qtyCol) {
-                return `<td class="num-cell text-right font-mono ${qtyBadgeCls}">${formatNum(totalQtyAll, 0)} ${qtyUnit}</td>`;
-              }
-              if (col === 'Lama Order') {
-                return `<td class="num-cell text-right font-mono text-purple-800 bg-purple-50/70">${woSummary ? `Rata-rata: ${formatNum(woSummary.avgDays, 1)} hari` : '-'}</td>`;
-              }
-              return `<td></td>`;
-            }).join('')}
+            ${footerCells}
           </tr>
         `;
       } else {
         tfoot.innerHTML = '';
       }
+
+      const fromCount = totalRows === 0 ? 0 : startIdx + 1;
+      const toCount = showAll ? totalRows : Math.min(startIdx + mod.rowsPerPage, totalRows);
+      document.getElementById('table-pagination-info').innerHTML = showAll
+        ? `Menampilkan <strong>semua ${formatNum(totalRows)}</strong> baris terfilter`
+        : `Menampilkan <strong>${formatNum(fromCount)} - ${formatNum(toCount)}</strong> dari <strong>${formatNum(totalRows)}</strong> baris terfilter`;
+
+      const paginationControls = document.getElementById('pagination-controls');
+      if (showAll) {
+        paginationControls.classList.add('hidden');
+      } else {
+        paginationControls.classList.remove('hidden');
+        document.getElementById('page-indicator').textContent = `${mod.currentPage} / ${totalPages}`;
+        document.getElementById('btn-prev-page').disabled = mod.currentPage <= 1;
+        document.getElementById('btn-next-page').disabled = mod.currentPage >= totalPages;
+      }
     }
 
-    function handleSortColumn(colKey) {
+    function handleSortColumn(colName) {
       const mod = modules[activeModule];
-      if (mod.sortKey === colKey) {
+      if (mod.sortKey === colName) {
         mod.sortDirection = mod.sortDirection === 'asc' ? 'desc' : 'asc';
       } else {
-        mod.sortKey = colKey;
+        mod.sortKey = colName;
         mod.sortDirection = 'asc';
       }
       renderAll();
     }
 
-    function exportFilteredToCSV() {
-      const mod = modules[activeModule];
-      const displayCols = getDisplayColumns(mod);
-      if (displayCols.length === 0) {
-        triggerToast('Tidak ada data untuk diunduh');
-        return;
-      }
-
-      const filtered = getFilteredData();
-      const processed = getProcessedTableData(filtered);
-      if (processed.length === 0) {
-        triggerToast('Tidak ada data untuk diunduh');
-        return;
-      }
-
-      const lines = [displayCols.join(',')];
-      processed.forEach(r => {
-        const rowVals = displayCols.map(c => `"${String(r[c] ?? '').replace(/"/g, '""')}"`);
-        lines.push(rowVals.join(','));
-      });
-
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const prefixMap = {
-        cable: 'transaksi_kabel',
-        kits: 'transaksi_kits',
-        stock: 'stok_kabel',
-        kits_stock: 'stok_kits'
-      };
-      a.download = `${prefixMap[activeModule] || activeModule}_depo_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      triggerToast(`Berhasil mengunduh ${processed.length} baris ke CSV`);
-    }
-
     // =========================================================================
-    // 7. ORKESTRASI RENDER & EVENT LISTENERS
+    // 7. ORKESTRASI RENDER GLOBAL & EVENT LISTENERS
     // =========================================================================
     function renderAll() {
+      const mod = modules[activeModule];
       const filteredData = getFilteredData();
+
       document.getElementById('nav-tx-count').textContent = formatNum(filteredData.length);
-      renderDashboard(filteredData);
-      renderTable(filteredData);
+
+      if (activeTab === 'dashboard') {
+        renderDashboard(filteredData);
+      } else if (activeTab === 'explorer') {
+        renderTable(filteredData);
+      }
     }
 
     document.getElementById('filter-jenis').addEventListener('change', (e) => {
-      modules[activeModule].selectedJenis = e.target.value;
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.selectedJenis = e.target.value;
+      mod.currentPage = 1;
       renderAll();
     });
 
     document.getElementById('filter-core').addEventListener('change', (e) => {
-      modules[activeModule].selectedCore = e.target.value;
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.selectedCore = e.target.value;
+      mod.currentPage = 1;
       renderAll();
     });
 
     document.getElementById('filter-status').addEventListener('change', (e) => {
-      modules[activeModule].selectedStatus = e.target.value;
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.selectedStatus = e.target.value;
+      mod.currentPage = 1;
       renderAll();
     });
 
     document.getElementById('filter-tankinner').addEventListener('change', (e) => {
-      modules[activeModule].selectedTankInner = e.target.value;
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.selectedTankInner = e.target.value;
+      mod.currentPage = 1;
       renderAll();
     });
 
     document.getElementById('filter-tankouter').addEventListener('change', (e) => {
-      modules[activeModule].selectedTankOuter = e.target.value;
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.selectedTankOuter = e.target.value;
+      mod.currentPage = 1;
       renderAll();
     });
 
     document.getElementById('filter-mfg').addEventListener('change', (e) => {
-      modules[activeModule].selectedMfg = e.target.value;
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.selectedMfg = e.target.value;
+      mod.currentPage = 1;
       renderAll();
     });
 
@@ -4862,27 +4824,29 @@
       document.getElementById('filter-status').value = 'ALL';
       document.getElementById('filter-tankinner').value = 'ALL';
       document.getElementById('filter-tankouter').value = 'ALL';
-      const itemSearch = document.getElementById('itemname-search-input');
-      if (itemSearch) itemSearch.value = '';
-      const partSearch = document.getElementById('partnum-search-input');
-      if (partSearch) partSearch.value = '';
+      const itemSearchInput = document.getElementById('itemname-search-input');
+      if (itemSearchInput) itemSearchInput.value = '';
+      const partSearchInput = document.getElementById('partnum-search-input');
+      if (partSearchInput) partSearchInput.value = '';
       document.getElementById('filter-mfg').value = 'ALL';
       document.getElementById('table-search-input').value = '';
 
       syncFilterOptions();
       renderAll();
-      triggerToast('Semua filter direset');
+      triggerToast('Filter berhasil direset ke semua data');
     });
 
     document.getElementById('table-search-input').addEventListener('input', (e) => {
-      modules[activeModule].searchQuery = e.target.value;
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.searchQuery = e.target.value;
+      mod.currentPage = 1;
       renderAll();
     });
 
     document.getElementById('rows-per-page').addEventListener('change', (e) => {
-      modules[activeModule].rowsPerPage = Number(e.target.value);
-      modules[activeModule].currentPage = 1;
+      const mod = modules[activeModule];
+      mod.rowsPerPage = parseInt(e.target.value, 10);
+      mod.currentPage = 1;
       renderAll();
     });
 
@@ -4896,16 +4860,12 @@
 
     document.getElementById('btn-next-page').addEventListener('click', () => {
       const mod = modules[activeModule];
-      if (mod.rowsPerPage === -1) return;
-      const totalRows = getProcessedTableData(getFilteredData()).length;
-      const totalPages = Math.max(1, Math.ceil(totalRows / mod.rowsPerPage));
+      const totalPages = Math.max(1, Math.ceil(getProcessedTableData(getFilteredData()).length / mod.rowsPerPage));
       if (mod.currentPage < totalPages) {
         mod.currentPage++;
         renderAll();
       }
     });
-
-    document.getElementById('btn-export-csv').addEventListener('click', exportFilteredToCSV);
 
     document.getElementById('csv-file-input').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -4914,15 +4874,20 @@
       const reader = new FileReader();
       reader.onload = function(evt) {
         try {
-          const text = evt.target.result;
-          const { headers, schema, parsedRows } = parseCSVText(text, activeModule);
-          if (parsedRows.length === 0) throw new Error('Baris data kosong');
-
+          const { headers, schema, parsedRows } = parseCSVText(evt.target.result, activeModule);
           const mod = modules[activeModule];
           mod.columns = headers;
           mod.schema = schema;
           mod.data = parsedRows;
-          mod.isLoading = false;
+          if (activeModule === 'stock') {
+            mod.sortKey = schema.tankLevelCol || schema.qtyCol || headers[0];
+            mod.sortDirection = schema.tankLevelCol ? 'asc' : 'desc';
+          } else if (activeModule === 'kits_stock') {
+            mod.sortKey = schema.depoCol || headers[0];
+            mod.sortDirection = 'asc';
+          } else {
+            mod.sortKey = schema.dateCol || schema.qtyCol || headers[0];
+          }
           mod.selectedYears = [];
           mod.selectedJenis = 'ALL';
           mod.selectedCore = 'ALL';
@@ -4937,22 +4902,56 @@
 
           syncFilterOptions();
           switchTab('dashboard');
-          const labelJenis = mod.mode === 'inventory' ? 'baris stok' : 'transaksi';
-          triggerToast(`Berhasil mengimpor ${parsedRows.length} ${labelJenis} dari ${file.name}`);
+          const labelJenis = mod.mode === 'inventory' ? 'baris stok' : 'baris';
+          triggerToast(`Berhasil mengimpor ${parsedRows.length} ${labelJenis} dari "${file.name}"`);
         } catch (err) {
-          triggerToast('Gagal membaca file CSV. Pastikan format kolom valid.');
+          triggerToast('Gagal membaca file CSV. Pastikan format valid.');
+        } finally {
+          e.target.value = '';
         }
       };
       reader.readAsText(file);
-      e.target.value = '';
     });
 
-    // Inisialisasi awal: muat keempat CSV sekaligus di latar belakang
-    updateThemeAndLabels();
-    loadModuleCSV('cable', false);
-    loadModuleCSV('kits', false);
-    loadModuleCSV('stock', false);
-    loadModuleCSV('kits_stock', false);
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const mod = modules[activeModule];
+      const processed = getProcessedTableData(getFilteredData());
+      const exportCols = getDisplayColumns(mod);
+      if (processed.length === 0 || exportCols.length === 0) {
+        triggerToast('Tidak ada data untuk diunduh');
+        return;
+      }
+
+      const csvRows = [exportCols.join(',')];
+      processed.forEach(r => {
+        const rowVals = exportCols.map(c => `"${String(r[c] ?? '').replace(/"/g, '""')}"`);
+        csvRows.push(rowVals.join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const prefixMap = {
+        cable: 'transaksi_kabel_skkl',
+        kits: 'transaksi_kits_skkl',
+        stock: 'stok_kabel_skkl',
+        kits_stock: 'stok_kits_skkl'
+      };
+      a.download = `${prefixMap[activeModule] || 'data_skkl'}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      triggerToast(`Berhasil mengunduh ${processed.length} baris ke CSV`);
+    });
+
+    // Inisialisasi aplikasi & muat semua dataset secara paralel
+    document.addEventListener('DOMContentLoaded', () => {
+      updateThemeAndLabels();
+      loadModuleCSV('cable', false);
+      loadModuleCSV('kits', false);
+      loadModuleCSV('stock', false);
+      loadModuleCSV('kits_stock', false);
+    });
   </script>
 </body>
 </html>
