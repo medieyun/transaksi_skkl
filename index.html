@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>System Anlitik Depo SKKL &amp; Kits</title>
+  <title>System Analitik Depo SKKL</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
@@ -1301,19 +1301,20 @@
       } else {
         const qtyCol = findCol(['qty', 'jumlah', 'quantity', 'volume', 'total', 'pcs', 'unit', 'set']);
         const unitCol = findCol(['satuan', 'uom', 'unit']);
-        const partCol = findCol(['part_number', 'part_no', 'part number', 'kode_part', 'kode']);
+        const partCol = findCol(['part_number', 'part_no', 'part number', 'part_num', 'partnum', 'part', 'kode_part', 'kode']);
         const itemNameCol = findCol(['item_name', 'item name', 'nama_item', 'nama_barang', 'nama_kit', 'kit_name', 'kits_name', 'material', 'deskripsi', 'description']);
         const statusCol = findCol(['status', 'kondisi', 'condition']);
 
         const excluded = new Set([dateCol, approveCol, woCol, jenisCol, depoCol, mfgCol, qtyCol, unitCol, partCol, itemNameCol, statusCol, 'id', 'no', 'keterangan', 'remarks', 'note', 'catatan']);
         const descriptiveCols = headers.filter(h => {
           const low = h.toLowerCase();
-          return !excluded.has(h) && !low.includes('ship') && !low.includes('project') && !low.includes('system');
+          return !excluded.has(h) && !low.includes('ship') && !low.includes('project') && !low.includes('system') && !low.includes('serial');
         });
 
         const cat1Col = findCol(['kategori', 'category', 'jenis_kit', 'kits_type', 'kit_type', 'tipe', 'type', 'kelompok', 'group']) || descriptiveCols[0] || mfgCol;
         const cat2Col = findCol(['sub_kategori', 'armoring', 'cable_type', 'kabel', 'satuan', 'uom', 'spesifikasi', 'spec', 'model']) || descriptiveCols[1] || unitCol || cat1Col;
-        const cat3Col = itemNameCol || partCol || descriptiveCols[0] || cat1Col;
+        const resolvedPartCol = partCol || headers.find(h => h.toLowerCase().includes('part')) || '';
+        const cat3Col = resolvedPartCol || itemNameCol || descriptiveCols[0] || cat1Col;
         return {
           dateCol: moduleKey === 'kits_stock' ? '' : dateCol,
           approveCol: moduleKey === 'kits_stock' ? '' : approveCol,
@@ -1324,9 +1325,9 @@
           qtyCol,
           cat1Col,
           cat2Col,
-          cat3Col: moduleKey === 'kits_stock' && partCol ? partCol : cat3Col,
+          cat3Col,
           itemNameCol: itemNameCol || descriptiveCols[0] || '',
-          partCol,
+          partCol: resolvedPartCol,
           statusCol
         };
       }
@@ -2754,8 +2755,9 @@
         document.getElementById('chart-cat1-sub').textContent = 'Distribusi total kuantitas berdasarkan klasifikasi utama';
         document.getElementById('chart-cat2-title').textContent = `Distribusi ${cat2Col ? formatHeaderLabel(cat2Col) : 'Tipe / Satuan Kits'}`;
         document.getElementById('chart-cat2-sub').textContent = 'Perbandingan Inbound & Outbound (unit/set)';
-        document.getElementById('chart-cat3-title').textContent = `Distribusi Top ${cat3Col ? formatHeaderLabel(cat3Col) : 'Item / Nama Kits'}`;
-        document.getElementById('chart-cat3-sub').textContent = 'Perbandingan kuantitas Inbound & Outbound per item/part kits (Top 15)';
+        const kitsCat3Col = partCol || mod.columns.find(c => c.toLowerCase().includes('part')) || cat3Col;
+        document.getElementById('chart-cat3-title').textContent = `Distribusi Top ${kitsCat3Col ? formatHeaderLabel(kitsCat3Col) : 'Part Number'}`;
+        document.getElementById('chart-cat3-sub').textContent = 'Perbandingan kuantitas Inbound & Outbound per Part Number (Top 15)';
       }
 
       document.getElementById('depo-section-title').textContent = 'Ringkasan Aktivitas per Lokasi Depo';
@@ -2815,9 +2817,10 @@
         if (!cat2Map[c2]) cat2Map[c2] = { name: c2, inbound: 0, outbound: 0, total: 0 };
         if (isIn) cat2Map[c2].inbound += scaledVal;
         else cat2Map[c2].outbound += scaledVal;
-        cat2Map[c2].total += scaledVal;
-
-        const c3 = (cat3Col && row[cat3Col]) ? String(row[cat3Col]) : 'Lainnya';
+        const activeCat3Col = !isCable
+          ? (partCol || mod.columns.find(c => c.toLowerCase().includes('part')) || cat3Col)
+          : cat3Col;
+        const c3 = (activeCat3Col && row[activeCat3Col]) ? String(row[activeCat3Col]) : 'Lainnya';
         if (!cat3Map[c3]) cat3Map[c3] = { name: c3, inbound: 0, outbound: 0, total: 0 };
         if (isIn) cat3Map[c3].inbound += scaledVal;
         else cat3Map[c3].outbound += scaledVal;
