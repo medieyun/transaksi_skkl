@@ -15,7 +15,17 @@
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body,
+    input,
+    select,
+    textarea,
+    button {
+      font-family: 'Inter', sans-serif;
+      text-transform: uppercase;
+    }
+    ::placeholder {
+      text-transform: uppercase;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -4322,6 +4332,16 @@
         'remold kit'
       ]);
 
+      const MIN_SPARE_BY_TYPE = {
+        'end specific kit': 12,
+        'armor protection kit': 12,
+        'buffer specific kit': 6,
+        'common kit': 18,
+        'adhesive kit': 18,
+        'fiber restraint': 18,
+        'remold kit': 18
+      };
+
       const groupMap = new Map();
       const sourceRows = Array.isArray(filteredData) ? filteredData : [];
 
@@ -4358,7 +4378,7 @@
             partNumber: rawPart || '-',
             itemName: rawItem || '-',
             type: rawType,
-            minSpare: 10,
+            minSpare: MIN_SPARE_BY_TYPE[normType] ?? 10,
             stockBatam: 0,
             stockMakassar: 0
           });
@@ -5576,10 +5596,10 @@
 
     async function tryLoadDefaultReviewKabelXlsx() {
       try {
-        const res = await fetch('./Cable_System_SKKL.xlsx');
+        const res = await fetch('./Tabel_Kabel_SKKL (1).xlsx');
         if (!res.ok) return;
         const buf = await res.arrayBuffer();
-        parseReviewKabelWorkbook(buf, 'Cable_System_SKKL.xlsx');
+        parseReviewKabelWorkbook(buf, 'Tabel_Kabel_SKKL (1).xlsx');
       } catch (e) {
         // Menggunakan dataset bawaan jika file lokal tidak tersedia via HTTP
       }
