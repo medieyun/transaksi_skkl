@@ -5596,10 +5596,10 @@
 
     async function tryLoadDefaultReviewKabelXlsx() {
       try {
-        const res = await fetch('./Tabel_Kabel_SKKL (1).xlsx');
+        const res = await fetch('./Cable_System_SKKL.xlsx');
         if (!res.ok) return;
         const buf = await res.arrayBuffer();
-        parseReviewKabelWorkbook(buf, 'Tabel_Kabel_SKKL (1).xlsx');
+        parseReviewKabelWorkbook(buf, 'Cable_System_SKKL.xlsx');
       } catch (e) {
         // Menggunakan dataset bawaan jika file lokal tidak tersedia via HTTP
       }
