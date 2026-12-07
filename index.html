@@ -285,16 +285,38 @@
               </select>
             </div>
 
-            <div id="filter-status-wrapper" class="hidden">
-              <label for="filter-status" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <div id="filter-status-wrapper" class="hidden relative">
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 Cable Status
               </label>
-              <select
-                id="filter-status"
-                class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              <button
+                type="button"
+                id="status-dropdown-btn"
+                onclick="toggleStatusDropdown()"
+                class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none flex items-center justify-between gap-2 transition text-left"
               >
-                <option value="ALL">Semua Status</option>
-              </select>
+                <span id="status-dropdown-label" class="truncate">spare</span>
+                <i class="fa-solid fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+              </button>
+              <div
+                id="status-dropdown-menu"
+                class="hidden absolute left-0 mt-1.5 w-60 max-w-[85vw] bg-white border border-slate-200 rounded-xl shadow-lg z-40 p-2 space-y-1"
+              >
+                <div class="px-2 py-1 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                  <span>Pilih Cable Status (Multiple)</span>
+                  <button
+                    type="button"
+                    id="btn-select-all-statuses"
+                    onclick="selectAllStatuses()"
+                    class="text-teal-600 hover:underline"
+                  >
+                    Semua Status
+                  </button>
+                </div>
+                <div id="status-filter-container" class="max-h-52 overflow-y-auto space-y-0.5 pt-1">
+                  <!-- Opsi checkbox dirender dinamis -->
+                </div>
+              </div>
             </div>
 
             <div id="filter-tankinner-wrapper" class="hidden">
@@ -1350,7 +1372,7 @@
         selectedYears: [],
         selectedJenis: 'ALL',
         selectedCore: 'ALL',
-        selectedStatus: 'ALL',
+        selectedStatuses: ['spare'],
         selectedTankInner: 'ALL',
         selectedTankOuter: 'ALL',
         selectedItemNames: [],
@@ -1815,7 +1837,15 @@
           mod.selectedYears = [];
           mod.selectedJenis = 'ALL';
           mod.selectedCore = 'ALL';
-          mod.selectedStatus = 'ALL';
+          if (moduleKey === 'stock') {
+            const stCol = schema.statusCol;
+            const defaultSpareVals = stCol
+              ? Array.from(new Set(parsedRows.map(r => String(r[stCol] ?? '').trim()).filter(v => v.toLowerCase() === 'spare')))
+              : [];
+            mod.selectedStatuses = defaultSpareVals.length > 0 ? defaultSpareVals : [];
+          } else {
+            mod.selectedStatuses = [];
+          }
           mod.selectedTankInner = 'ALL';
           mod.selectedTankOuter = 'ALL';
           mod.selectedItemNames = [];
@@ -1913,7 +1943,7 @@
         accent.textContent = 'Depo SKKL';
         badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full';
         badge.textContent = 'Transaksi Kabel';
-        subtitle.textContent = 'Sistem Analitik Transaksi Keluar/Masuk Kabel Laut';
+        subtitle.textContent = 'Data Analitik Transaksi Keluar/Masuk Kabel Laut';
         navTableLabel.textContent = 'Tabel Transaksi';
       } else if (isKits) {
         iconBox.className = 'bg-indigo-500/20 border border-indigo-400/30 p-2.5 rounded-xl text-indigo-400 transition-colors';
@@ -1922,7 +1952,7 @@
         accent.textContent = 'Depo SKKL';
         badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full';
         badge.textContent = 'Transaksi Kit';
-        subtitle.textContent = 'Sistem Analitik Transaksi Keluar/Masuk Joint Kits';
+        subtitle.textContent = 'Data Analitik Transaksi Keluar/Masuk Jointing Kit';
         navTableLabel.textContent = 'Tabel Transaksi';
       } else if (isStock) {
         iconBox.className = 'bg-teal-500/20 border border-teal-400/30 p-2.5 rounded-xl text-teal-400 transition-colors';
@@ -1931,7 +1961,7 @@
         accent.textContent = 'Depo SKKL';
         badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full';
         badge.textContent = 'Stok Kabel';
-        subtitle.textContent = 'Data Inventory Kabel Laut di Depo';
+        subtitle.textContent = 'Data Inventory Kabel Laut';
         navTableLabel.textContent = 'Tabel Stok';
       } else {
         iconBox.className = 'bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl text-emerald-400 transition-colors';
@@ -1940,7 +1970,7 @@
         accent.textContent = 'Depo SKKL';
         badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full';
         badge.textContent = 'Stok Kit';
-        subtitle.textContent = 'Data Inventory Jointing Kits di Depo';
+        subtitle.textContent = 'Data Inventory Jointing Kit';
         navTableLabel.textContent = 'Tabel Stok';
       }
 
@@ -2199,7 +2229,6 @@
 
       const jenisSelect = document.getElementById('filter-jenis');
       const coreSelect = document.getElementById('filter-core');
-      const statusSelect = document.getElementById('filter-status');
       const tankInnerSelect = document.getElementById('filter-tankinner');
       const tankOuterSelect = document.getElementById('filter-tankouter');
 
@@ -2229,16 +2258,27 @@
         coreSelect.value = coreOptions.includes(mod.selectedCore) ? mod.selectedCore : 'ALL';
 
         const statusOptions = statusCol
-          ? Array.from(new Set(mod.data.map(r => r[statusCol]).filter(Boolean))).sort()
+          ? Array.from(new Set(mod.data.map(r => String(r[statusCol] ?? '').trim()).filter(Boolean))).sort()
           : [];
-        statusSelect.innerHTML = '<option value="ALL">Semua Status</option>';
-        statusOptions.forEach(s => {
-          const opt = document.createElement('option');
-          opt.value = s;
-          opt.textContent = s;
-          statusSelect.appendChild(opt);
+        if (!Array.isArray(mod.selectedStatuses)) mod.selectedStatuses = [];
+        mod.selectedStatuses = mod.selectedStatuses.filter(v => statusOptions.includes(v));
+        renderCheckboxPopover({
+          containerId: 'status-filter-container',
+          labelId: 'status-dropdown-label',
+          options: statusOptions,
+          selectedValues: mod.selectedStatuses,
+          defaultText: 'Semua Status',
+          singlePrefix: '',
+          multiSuffix: 'Status Dipilih',
+          activeBgClass: 'bg-teal-50 text-teal-700 font-semibold',
+          checkboxClass: 'text-teal-600 focus:ring-teal-500',
+          onChangeValues: (nextVals) => {
+            mod.selectedStatuses = nextVals;
+            mod.currentPage = 1;
+            syncFilterOptions();
+            renderAll();
+          }
         });
-        statusSelect.value = statusOptions.includes(mod.selectedStatus) ? mod.selectedStatus : 'ALL';
 
         const tankInnerOptions = tankInnerCol
           ? Array.from(new Set(mod.data.map(r => r[tankInnerCol]).filter(v => v !== '' && v !== null && v !== undefined))).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }))
@@ -2470,10 +2510,12 @@
       const otherMenu = document.getElementById(otherMenuId);
       const yearMenu = document.getElementById('year-dropdown-menu');
       const depoMenu = document.getElementById('depo-dropdown-menu');
+      const statusMenu = document.getElementById('status-dropdown-menu');
 
       if (otherMenu) otherMenu.classList.add('hidden');
       if (yearMenu) yearMenu.classList.add('hidden');
       if (depoMenu) depoMenu.classList.add('hidden');
+      if (statusMenu) statusMenu.classList.add('hidden');
       if (menu) {
         const isOpening = menu.classList.contains('hidden');
         menu.classList.toggle('hidden');
@@ -2502,13 +2544,37 @@
       renderAll();
     }
 
+    function toggleStatusDropdown() {
+      const itemMenu = document.getElementById('itemname-dropdown-menu');
+      const partMenu = document.getElementById('partnum-dropdown-menu');
+      const yearMenu = document.getElementById('year-dropdown-menu');
+      const depoMenu = document.getElementById('depo-dropdown-menu');
+      if (itemMenu) itemMenu.classList.add('hidden');
+      if (partMenu) partMenu.classList.add('hidden');
+      if (yearMenu) yearMenu.classList.add('hidden');
+      if (depoMenu) depoMenu.classList.add('hidden');
+
+      const menu = document.getElementById('status-dropdown-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function selectAllStatuses() {
+      const mod = modules[activeModule];
+      mod.selectedStatuses = [];
+      mod.currentPage = 1;
+      syncFilterOptions();
+      renderAll();
+    }
+
     function toggleDepoDropdown() {
       const itemMenu = document.getElementById('itemname-dropdown-menu');
       const partMenu = document.getElementById('partnum-dropdown-menu');
       const yearMenu = document.getElementById('year-dropdown-menu');
+      const statusMenu = document.getElementById('status-dropdown-menu');
       if (itemMenu) itemMenu.classList.add('hidden');
       if (partMenu) partMenu.classList.add('hidden');
       if (yearMenu) yearMenu.classList.add('hidden');
+      if (statusMenu) statusMenu.classList.add('hidden');
 
       const menu = document.getElementById('depo-dropdown-menu');
       if (menu) menu.classList.toggle('hidden');
@@ -2526,9 +2592,11 @@
       const itemMenu = document.getElementById('itemname-dropdown-menu');
       const partMenu = document.getElementById('partnum-dropdown-menu');
       const depoMenu = document.getElementById('depo-dropdown-menu');
+      const statusMenu = document.getElementById('status-dropdown-menu');
       if (itemMenu) itemMenu.classList.add('hidden');
       if (partMenu) partMenu.classList.add('hidden');
       if (depoMenu) depoMenu.classList.add('hidden');
+      if (statusMenu) statusMenu.classList.add('hidden');
 
       const menu = document.getElementById('year-dropdown-menu');
       menu.classList.toggle('hidden');
@@ -2556,6 +2624,12 @@
         depoMenu.classList.add('hidden');
       }
 
+      const statusWrap = document.getElementById('filter-status-wrapper');
+      const statusMenu = document.getElementById('status-dropdown-menu');
+      if (statusWrap && statusMenu && !statusWrap.contains(e.target)) {
+        statusMenu.classList.add('hidden');
+      }
+
       const itemWrap = document.getElementById('filter-itemname-wrapper');
       const itemMenu = document.getElementById('itemname-dropdown-menu');
       if (itemWrap && itemMenu && !itemWrap.contains(e.target)) {
@@ -2579,7 +2653,7 @@
           if (mod.selectedJenis !== 'ALL' && cat2Col && row[cat2Col] !== mod.selectedJenis) return false;
           if (activeModule === 'stock') {
             if (mod.selectedCore !== 'ALL' && cat3Col && row[cat3Col] !== mod.selectedCore) return false;
-            if (mod.selectedStatus !== 'ALL' && statusCol && row[statusCol] !== mod.selectedStatus) return false;
+            if (Array.isArray(mod.selectedStatuses) && mod.selectedStatuses.length > 0 && statusCol && !mod.selectedStatuses.includes(String(row[statusCol] ?? '').trim())) return false;
             if (mod.selectedTankInner !== 'ALL' && tankInnerCol && String(row[tankInnerCol]) !== String(mod.selectedTankInner)) return false;
             if (mod.selectedTankOuter !== 'ALL' && tankOuterCol && String(row[tankOuterCol]) !== String(mod.selectedTankOuter)) return false;
           }
@@ -5280,13 +5354,6 @@
       renderAll();
     });
 
-    document.getElementById('filter-status').addEventListener('change', (e) => {
-      const mod = modules[activeModule];
-      mod.selectedStatus = e.target.value;
-      mod.currentPage = 1;
-      renderAll();
-    });
-
     document.getElementById('filter-tankinner').addEventListener('change', (e) => {
       const mod = modules[activeModule];
       mod.selectedTankInner = e.target.value;
@@ -5313,7 +5380,15 @@
       mod.selectedYears = [];
       mod.selectedJenis = 'ALL';
       mod.selectedCore = 'ALL';
-      mod.selectedStatus = 'ALL';
+      if (activeModule === 'stock') {
+        const stCol = mod.schema.statusCol;
+        const defaultSpareVals = stCol
+          ? Array.from(new Set(mod.data.map(r => String(r[stCol] ?? '').trim()).filter(v => v.toLowerCase() === 'spare')))
+          : [];
+        mod.selectedStatuses = defaultSpareVals.length > 0 ? defaultSpareVals : [];
+      } else {
+        mod.selectedStatuses = [];
+      }
       mod.selectedTankInner = 'ALL';
       mod.selectedTankOuter = 'ALL';
       mod.selectedItemNames = [];
