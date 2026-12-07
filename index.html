@@ -1655,7 +1655,7 @@
       const mfgCol = findCol(['manufacturer', 'pabrik', 'merk', 'brand', 'vendor']);
 
       if (moduleKey === 'cable' || moduleKey === 'stock') {
-        const qtyCol = findCol(['panjang (mtr)', 'panjang', 'length', 'mtr']) || headers[headers.length - 1];
+        const qtyCol = findCol(['length (m)', 'length (mtr)', 'panjang (mtr)', 'panjang (m)', 'panjang', 'length', 'mtr']) || headers[headers.length - 1];
         const cat1Col = findCol(['cable_type', 'cable type', 'tipe_kabel']) || 'cable_type';
         const cat2Col = findCol(['armoring', 'armor']) || 'armoring';
         const cat3Col = findCol(['core_type', 'core type', 'core']) || 'core_type';
@@ -1943,7 +1943,7 @@
         accent.textContent = 'Depo SKKL';
         badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full';
         badge.textContent = 'Transaksi Kabel';
-        subtitle.textContent = 'Data Analitik Transaksi Keluar/Masuk Kabel Laut';
+        subtitle.textContent = 'Data Analitik Transaksi Kabel Laut';
         navTableLabel.textContent = 'Tabel Transaksi';
       } else if (isKits) {
         iconBox.className = 'bg-indigo-500/20 border border-indigo-400/30 p-2.5 rounded-xl text-indigo-400 transition-colors';
@@ -1952,7 +1952,7 @@
         accent.textContent = 'Depo SKKL';
         badge.className = 'text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full';
         badge.textContent = 'Transaksi Kit';
-        subtitle.textContent = 'Data Analitik Transaksi Keluar/Masuk Jointing Kit';
+        subtitle.textContent = 'Data Anlitik Transaksi Jointing Kit';
         navTableLabel.textContent = 'Tabel Transaksi';
       } else if (isStock) {
         iconBox.className = 'bg-teal-500/20 border border-teal-400/30 p-2.5 rounded-xl text-teal-400 transition-colors';
@@ -2740,6 +2740,10 @@
       // MODE INVENTARIS: STOK KABEL (v_list_cable.csv)
       // =======================================================================
       if (activeModule === 'stock') {
+        const lengthCol = mod.columns.find(c => {
+          const low = c.toLowerCase().trim();
+          return low === 'length (m)' || low === 'length (mtr)' || low === 'panjang (mtr)' || low === 'panjang (m)' || low === 'length' || low === 'panjang';
+        }) || qtyCol;
         let totalStockM = 0;
         const mfgMap = {};
         const cableMap = {};
@@ -2748,22 +2752,33 @@
         const depoMap = {};
         const tankMap = {};
 
+        const parseStockLengthM = (rawVal) => {
+          if (typeof rawVal === 'number') return isNaN(rawVal) ? 0 : rawVal;
+          let str = String(rawVal ?? '0').trim().replace(/\s/g, '');
+          if (str.includes(',') && str.includes('.')) {
+            str = str.replace(/,/g, '');
+          } else if (str.includes(',') && !str.includes('.')) {
+            str = str.replace(',', '.');
+          }
+          const num = parseFloat(str.replace(/[^\d.-]/g, ''));
+          return isNaN(num) ? 0 : num;
+        };
+
         filteredData.forEach(row => {
-          const lenM = qtyCol ? (Number(row[qtyCol]) || 0) : 0;
-          const lenKm = lenM / 1000;
+          const lenM = lengthCol ? parseStockLengthM(row[lengthCol]) : 0;
           totalStockM += lenM;
 
           const mfg = (mfgCol && row[mfgCol]) ? String(row[mfgCol]) : 'Lainnya';
-          mfgMap[mfg] = (mfgMap[mfg] || 0) + lenKm;
+          mfgMap[mfg] = (mfgMap[mfg] || 0) + lenM;
 
           const cType = (cat1Col && row[cat1Col]) ? String(row[cat1Col]) : 'Lainnya';
-          cableMap[cType] = (cableMap[cType] || 0) + lenKm;
+          cableMap[cType] = (cableMap[cType] || 0) + lenM;
 
           const arm = (cat2Col && row[cat2Col]) ? String(row[cat2Col]) : 'Lainnya';
-          armMap[arm] = (armMap[arm] || 0) + lenKm;
+          armMap[arm] = (armMap[arm] || 0) + lenM;
 
           const core = (cat3Col && row[cat3Col]) ? String(row[cat3Col]) : 'Lainnya';
-          coreMap[core] = (coreMap[core] || 0) + lenKm;
+          coreMap[core] = (coreMap[core] || 0) + lenM;
 
           const depo = (depoCol && row[depoCol]) ? String(row[depoCol]).trim() : '';
           if (depo) {
@@ -2872,7 +2887,7 @@
         document.getElementById('kpi-avg-sub').textContent = `Analitik bersih tanpa label_id & system`;
 
         document.getElementById('chart-trend-title').textContent = 'Distribusi Stok per Cable Type';
-        document.getElementById('chart-trend-sub').textContent = 'Total panjang stok kabel tersedia (km)';
+        document.getElementById('chart-trend-sub').textContent = 'Total panjang stok kabel tersedia berdasarkan Length (m)';
         const badgeEl = document.getElementById('badge-trend-year');
         badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg border bg-teal-50 text-teal-700 border-teal-200';
         const sortedSelDepos = [...mod.selectedDepos].sort();
@@ -2883,16 +2898,16 @@
             : `${sortedSelDepos.length} Depo Dipilih`;
 
         document.getElementById('chart-mfg-title').textContent = 'Stok Kabel per Manufacturer';
-        document.getElementById('chart-mfg-sub').textContent = 'Total panjang stok (km) per pabrikan';
+        document.getElementById('chart-mfg-sub').textContent = 'Total panjang stok berdasarkan Length (m) per pabrikan';
 
         document.getElementById('chart-cat1-title').textContent = 'Proporsi Cable Type';
-        document.getElementById('chart-cat1-sub').textContent = 'Persentase volume stok kabel berdasarkan tipe';
+        document.getElementById('chart-cat1-sub').textContent = 'Persentase volume stok kabel (m) berdasarkan tipe';
 
         document.getElementById('chart-cat2-title').textContent = 'Distribusi Stok per Armoring';
-        document.getElementById('chart-cat2-sub').textContent = 'Total panjang stok (km) per jenis pelindung';
+        document.getElementById('chart-cat2-sub').textContent = 'Total panjang stok berdasarkan Length (m) per jenis pelindung';
 
         document.getElementById('chart-cat3-title').textContent = 'Distribusi Stok per Core Type';
-        document.getElementById('chart-cat3-sub').textContent = 'Total panjang stok (km) per jenis core serat optik';
+        document.getElementById('chart-cat3-sub').textContent = 'Total panjang stok berdasarkan Length (m) per jenis core serat optik';
 
         const cableSorted = Object.entries(cableMap).sort((a, b) => b[1] - a[1]);
         const mfgSorted = Object.entries(mfgMap).sort((a, b) => b[1] - a[1]);
@@ -2919,8 +2934,8 @@
           cat2List: armSorted,
           cat3List: coreSorted,
           tankByDepo,
-          unitLabel: 'km',
-          decimals: 2,
+          unitLabel: 'm',
+          decimals: 0,
           primaryColor: '#0d9488',
           secondaryColor: '#0284c7'
         });
@@ -4568,7 +4583,10 @@
         cornerRadius: 8,
         callbacks: {
           label: (ctx) => {
-            const val = typeof ctx.parsed === 'object' ? (ctx.parsed.x ?? ctx.parsed.y) : ctx.parsed;
+            const rawVal = Array.isArray(ctx.dataset.data) ? ctx.dataset.data[ctx.dataIndex] : undefined;
+            const val = typeof rawVal === 'number'
+              ? rawVal
+              : (typeof ctx.parsed === 'number' ? ctx.parsed : (ctx.parsed?.y ?? ctx.parsed?.x ?? 0));
             return ` ${ctx.dataset.label || ctx.label}: ${formatNum(val, decimals)} ${unitLabel}`;
           }
         }
@@ -4934,7 +4952,10 @@
         cornerRadius: 8,
         callbacks: {
           label: (ctx) => {
-            const val = typeof ctx.parsed === 'object' ? (ctx.parsed.x ?? ctx.parsed.y) : ctx.parsed;
+            const rawVal = Array.isArray(ctx.dataset.data) ? ctx.dataset.data[ctx.dataIndex] : undefined;
+            const val = typeof rawVal === 'number'
+              ? rawVal
+              : (typeof ctx.parsed === 'number' ? ctx.parsed : (ctx.parsed?.y ?? ctx.parsed?.x ?? 0));
             return ` ${ctx.dataset.label || ctx.label}: ${formatNum(val, decimals)} ${unitChart}`;
           }
         }
