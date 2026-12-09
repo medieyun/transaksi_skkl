@@ -1088,7 +1088,6 @@
             <h2 class="text-base font-bold text-slate-800">Review Ketersediaan &amp; Usulan Penambahan Stok Kabel SKKL</h2>
             <p id="review-kabel-source-info" class="text-xs text-slate-500 mt-0.5">
               Sumber data master <code class="bg-slate-100 px-1 rounded">Cable_System_SKKL.xlsx</code> dibandingkan stok spare Depo Telkom Batam &amp; Makassar. 
-              Min. Spare = 3 x 5 x Max. WD
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -6228,7 +6227,7 @@
       }
 
       if (sourceInfo) {
-        sourceInfo.innerHTML = `Sumber data master <code class="bg-slate-100 px-1 rounded">${escapeHtmlRaw(reviewKabelSourceLabel)}</code> dibandingkan stok spare (<code class="bg-slate-100 px-1 rounded">cable_status = spare</code>) Depo Telkom Batam &amp; Makassar`;
+        sourceInfo.innerHTML = `Sumber data master <code class="bg-slate-100 px-1 rounded">${escapeHtmlRaw(reviewKabelSourceLabel)}</code> dibandingkan stok spare Depo Telkom Batam &amp; Makassar. Min. Spare = 3 x 5 x Max. WD.`;
       }
 
       if (computedRows.length === 0) {
